@@ -1,0 +1,894 @@
+{
+  "metadata": {
+    "corridor": "NDLS-ALJN-CNB-ON-LKO-BSB",
+    "timezone": "Asia/Kolkata",
+    "description": "Curated raw schedule source for 20 trains on the Delhi-Aligarh-Kanpur-Unnao-Lucknow-Varanasi winter fog corridor.",
+    "notes": "Times are HH:MM IST with day_offset relative to the train's ORIGIN departure day (day 0). Non-corridor stops are omitted; origin-outside-corridor trains therefore start at day_offset >= 0."
+  },
+  "trains": [
+    {
+      "train_no": "12004",
+      "name": "Lucknow Swarn Shatabdi Express",
+      "train_type": "SHATABDI",
+      "runs_on": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ],
+      "source": "published_timetable_2026",
+      "stops": [
+        {
+          "station_code": "NDLS",
+          "seq": 1,
+          "arr_min": null,
+          "dep_min": 370,
+          "day_offset": 0,
+          "platform_hint": "1"
+        },
+        {
+          "station_code": "ALJN",
+          "seq": 2,
+          "arr_min": 465,
+          "dep_min": 467,
+          "day_offset": 0,
+          "platform_hint": "2"
+        },
+        {
+          "station_code": "CNB",
+          "seq": 3,
+          "arr_min": 683,
+          "dep_min": 688,
+          "day_offset": 0,
+          "platform_hint": "1"
+        },
+        {
+          "station_code": "LKO",
+          "seq": 4,
+          "arr_min": 780,
+          "dep_min": null,
+          "day_offset": 0,
+          "platform_hint": "3"
+        }
+      ]
+    },
+    {
+      "train_no": "22436",
+      "name": "Varanasi Vande Bharat Express",
+      "train_type": "VB",
+      "runs_on": [
+        true,
+        true,
+        true,
+        false,
+        true,
+        true,
+        true
+      ],
+      "source": "published_timetable_2026",
+      "stops": [
+        {
+          "station_code": "NDLS",
+          "seq": 1,
+          "arr_min": null,
+          "dep_min": 360,
+          "day_offset": 0,
+          "platform_hint": "16"
+        },
+        {
+          "station_code": "CNB",
+          "seq": 2,
+          "arr_min": 608,
+          "dep_min": 610,
+          "day_offset": 0,
+          "platform_hint": "1"
+        },
+        {
+          "station_code": "BSB",
+          "seq": 3,
+          "arr_min": 840,
+          "dep_min": null,
+          "day_offset": 0,
+          "platform_hint": "1"
+        }
+      ]
+    },
+    {
+      "train_no": "12420",
+      "name": "Gomti Express",
+      "train_type": "SF",
+      "runs_on": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ],
+      "source": "published_timetable_2026",
+      "stops": [
+        {
+          "station_code": "NDLS",
+          "seq": 1,
+          "arr_min": null,
+          "dep_min": 775,
+          "day_offset": 0,
+          "platform_hint": "12"
+        },
+        {
+          "station_code": "ALJN",
+          "seq": 2,
+          "arr_min": 893,
+          "dep_min": 895,
+          "day_offset": 0,
+          "platform_hint": "2"
+        },
+        {
+          "station_code": "CNB",
+          "seq": 3,
+          "arr_min": 1225,
+          "dep_min": 1240,
+          "day_offset": 0,
+          "platform_hint": "4"
+        },
+        {
+          "station_code": "ON",
+          "seq": 4,
+          "arr_min": 1260,
+          "dep_min": 1262,
+          "day_offset": 0,
+          "platform_hint": "1",
+          "source": "estimate"
+        },
+        {
+          "station_code": "LKO",
+          "seq": 5,
+          "arr_min": 1310,
+          "dep_min": null,
+          "day_offset": 0,
+          "platform_hint": "4"
+        }
+      ]
+    },
+    {
+      "train_no": "12560",
+      "name": "Shiv Ganga SF Express",
+      "train_type": "SF",
+      "runs_on": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ],
+      "source": "published_timetable_2026",
+      "stops": [
+        {
+          "station_code": "NDLS",
+          "seq": 1,
+          "arr_min": null,
+          "dep_min": 1205,
+          "day_offset": 0,
+          "platform_hint": "14"
+        },
+        {
+          "station_code": "CNB",
+          "seq": 2,
+          "arr_min": 1505,
+          "dep_min": 1510,
+          "day_offset": 1,
+          "platform_hint": "5"
+        },
+        {
+          "station_code": "BSB",
+          "seq": 3,
+          "arr_min": 1810,
+          "dep_min": null,
+          "day_offset": 1,
+          "platform_hint": "4"
+        }
+      ]
+    },
+    {
+      "train_no": "12582",
+      "name": "New Delhi Banaras SF Express",
+      "train_type": "SF",
+      "runs_on": [
+        true,
+        true,
+        true,
+        false,
+        true,
+        true,
+        false
+      ],
+      "source": "published_timetable_2026",
+      "stops": [
+        {
+          "station_code": "NDLS",
+          "seq": 1,
+          "arr_min": null,
+          "dep_min": 1370,
+          "day_offset": 0,
+          "platform_hint": "13"
+        },
+        {
+          "station_code": "CNB",
+          "seq": 2,
+          "arr_min": 1675,
+          "dep_min": 1685,
+          "day_offset": 1,
+          "platform_hint": "3"
+        },
+        {
+          "station_code": "BSB",
+          "seq": 3,
+          "arr_min": 2040,
+          "dep_min": null,
+          "day_offset": 1,
+          "platform_hint": "5"
+        }
+      ]
+    },
+    {
+      "train_no": "12302",
+      "name": "Howrah Rajdhani Express",
+      "train_type": "RAJ",
+      "runs_on": [
+        true,
+        true,
+        true,
+        true,
+        false,
+        true,
+        true
+      ],
+      "source": "published_timetable_2026",
+      "stops": [
+        {
+          "station_code": "NDLS",
+          "seq": 1,
+          "arr_min": null,
+          "dep_min": 1010,
+          "day_offset": 0,
+          "platform_hint": "2"
+        },
+        {
+          "station_code": "ALJN",
+          "seq": 2,
+          "arr_min": 1092,
+          "dep_min": 1094,
+          "day_offset": 0,
+          "platform_hint": "2"
+        },
+        {
+          "station_code": "CNB",
+          "seq": 3,
+          "arr_min": 1290,
+          "dep_min": 1295,
+          "day_offset": 0,
+          "platform_hint": "2"
+        }
+      ]
+    },
+    {
+      "train_no": "20504",
+      "name": "Dibrugarh Rajdhani Express",
+      "train_type": "RAJ",
+      "runs_on": [
+        true,
+        true,
+        true,
+        false,
+        true,
+        true,
+        false
+      ],
+      "source": "published_timetable_2026",
+      "stops": [
+        {
+          "station_code": "NDLS",
+          "seq": 1,
+          "arr_min": null,
+          "dep_min": 685,
+          "day_offset": 0,
+          "platform_hint": "3",
+          "source": "estimate"
+        },
+        {
+          "station_code": "LKO",
+          "seq": 2,
+          "arr_min": 1120,
+          "dep_min": 1130,
+          "day_offset": 0,
+          "platform_hint": "1"
+        },
+        {
+          "station_code": "BSB",
+          "seq": 3,
+          "arr_min": 1370,
+          "dep_min": 1380,
+          "day_offset": 0,
+          "platform_hint": "1"
+        }
+      ]
+    },
+    {
+      "train_no": "12392",
+      "name": "Shramjeevi SF Express",
+      "train_type": "SF",
+      "runs_on": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ],
+      "source": "published_timetable_2026",
+      "stops": [
+        {
+          "station_code": "NDLS",
+          "seq": 1,
+          "arr_min": null,
+          "dep_min": 790,
+          "day_offset": 0,
+          "platform_hint": "10"
+        },
+        {
+          "station_code": "LKO",
+          "seq": 2,
+          "arr_min": 1280,
+          "dep_min": 1290,
+          "day_offset": 0,
+          "platform_hint": "2"
+        },
+        {
+          "station_code": "BSB",
+          "seq": 3,
+          "arr_min": 1595,
+          "dep_min": 1605,
+          "day_offset": 1,
+          "platform_hint": "2"
+        }
+      ]
+    },
+    {
+      "train_no": "15128",
+      "name": "Kashi Vishwanath Express",
+      "train_type": "EXP",
+      "runs_on": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ],
+      "source": "published_timetable_2026",
+      "stops": [
+        {
+          "station_code": "NDLS",
+          "seq": 1,
+          "arr_min": null,
+          "dep_min": 695,
+          "day_offset": 0,
+          "platform_hint": "9"
+        },
+        {
+          "station_code": "LKO",
+          "seq": 2,
+          "arr_min": 1265,
+          "dep_min": 1275,
+          "day_offset": 0,
+          "platform_hint": "4"
+        },
+        {
+          "station_code": "BSB",
+          "seq": 3,
+          "arr_min": 1720,
+          "dep_min": null,
+          "day_offset": 1,
+          "platform_hint": "6"
+        }
+      ]
+    },
+    {
+      "train_no": "12876",
+      "name": "Neelachal SF Express",
+      "train_type": "SF",
+      "runs_on": [
+        false,
+        true,
+        false,
+        false,
+        true,
+        false,
+        true
+      ],
+      "source": "published_timetable_2026",
+      "stops": [
+        {
+          "station_code": "NDLS",
+          "seq": 1,
+          "arr_min": null,
+          "dep_min": 450,
+          "day_offset": 0,
+          "platform_hint": "8",
+          "source": "estimate"
+        },
+        {
+          "station_code": "ALJN",
+          "seq": 2,
+          "arr_min": 545,
+          "dep_min": 547,
+          "day_offset": 0,
+          "platform_hint": "3"
+        },
+        {
+          "station_code": "CNB",
+          "seq": 3,
+          "arr_min": 795,
+          "dep_min": 805,
+          "day_offset": 0,
+          "platform_hint": "6"
+        },
+        {
+          "station_code": "LKO",
+          "seq": 4,
+          "arr_min": 900,
+          "dep_min": 910,
+          "day_offset": 0,
+          "platform_hint": "3"
+        },
+        {
+          "station_code": "BSB",
+          "seq": 5,
+          "arr_min": 1300,
+          "dep_min": 1310,
+          "day_offset": 0,
+          "platform_hint": "4"
+        }
+      ]
+    },
+    {
+      "train_no": "12226",
+      "name": "Kaifiyat SF Express",
+      "train_type": "SF",
+      "runs_on": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ],
+      "source": "published_timetable_2026",
+      "stops": [
+        {
+          "station_code": "NDLS",
+          "seq": 1,
+          "arr_min": null,
+          "dep_min": 1225,
+          "day_offset": 0,
+          "platform_hint": "15",
+          "source": "estimate"
+        },
+        {
+          "station_code": "ALJN",
+          "seq": 2,
+          "arr_min": 1338,
+          "dep_min": 1340,
+          "day_offset": 0,
+          "platform_hint": "2"
+        },
+        {
+          "station_code": "CNB",
+          "seq": 3,
+          "arr_min": 1505,
+          "dep_min": 1510,
+          "day_offset": 1,
+          "platform_hint": "4"
+        },
+        {
+          "station_code": "ON",
+          "seq": 4,
+          "arr_min": 1532,
+          "dep_min": 1534,
+          "day_offset": 1,
+          "platform_hint": "1",
+          "source": "estimate"
+        },
+        {
+          "station_code": "LKO",
+          "seq": 5,
+          "arr_min": 1600,
+          "dep_min": 1610,
+          "day_offset": 1,
+          "platform_hint": "5"
+        }
+      ]
+    },
+    {
+      "train_no": "12554",
+      "name": "Vaishali SF Express",
+      "train_type": "SF",
+      "runs_on": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ],
+      "source": "published_timetable_2026",
+      "stops": [
+        {
+          "station_code": "NDLS",
+          "seq": 1,
+          "arr_min": null,
+          "dep_min": 1240,
+          "day_offset": 0,
+          "platform_hint": "11"
+        },
+        {
+          "station_code": "ALJN",
+          "seq": 2,
+          "arr_min": 1353,
+          "dep_min": 1355,
+          "day_offset": 0,
+          "platform_hint": "3"
+        },
+        {
+          "station_code": "CNB",
+          "seq": 3,
+          "arr_min": 1585,
+          "dep_min": 1590,
+          "day_offset": 1,
+          "platform_hint": "2"
+        },
+        {
+          "station_code": "LKO",
+          "seq": 4,
+          "arr_min": 1685,
+          "dep_min": 1695,
+          "day_offset": 1,
+          "platform_hint": "2"
+        }
+      ]
+    },
+    {
+      "train_no": "12556",
+      "name": "Gorakhdham SF Express",
+      "train_type": "SF",
+      "runs_on": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ],
+      "source": "published_timetable_2026",
+      "stops": [
+        {
+          "station_code": "NDLS",
+          "seq": 1,
+          "arr_min": 1270,
+          "dep_min": 1285,
+          "day_offset": 0,
+          "platform_hint": "5"
+        },
+        {
+          "station_code": "CNB",
+          "seq": 2,
+          "arr_min": 1620,
+          "dep_min": 1630,
+          "day_offset": 1,
+          "platform_hint": "3"
+        },
+        {
+          "station_code": "ON",
+          "seq": 3,
+          "arr_min": 1655,
+          "dep_min": 1657,
+          "day_offset": 1,
+          "platform_hint": "1",
+          "source": "estimate"
+        },
+        {
+          "station_code": "LKO",
+          "seq": 4,
+          "arr_min": 1730,
+          "dep_min": 1740,
+          "day_offset": 1,
+          "platform_hint": "1"
+        }
+      ]
+    },
+    {
+      "train_no": "12180",
+      "name": "Agra Fort Lucknow Intercity",
+      "train_type": "SF",
+      "runs_on": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ],
+      "source": "published_timetable_2026",
+      "stops": [
+        {
+          "station_code": "CNB",
+          "seq": 1,
+          "arr_min": 640,
+          "dep_min": 645,
+          "day_offset": 0,
+          "platform_hint": "7"
+        },
+        {
+          "station_code": "ON",
+          "seq": 2,
+          "arr_min": 668,
+          "dep_min": 670,
+          "day_offset": 0,
+          "platform_hint": "2",
+          "source": "estimate"
+        },
+        {
+          "station_code": "LKO",
+          "seq": 3,
+          "arr_min": 745,
+          "dep_min": null,
+          "day_offset": 0,
+          "platform_hint": "6"
+        }
+      ]
+    },
+    {
+      "train_no": "13238",
+      "name": "Kota Patna Express",
+      "train_type": "EXP",
+      "runs_on": [
+        false,
+        false,
+        false,
+        true,
+        true,
+        false,
+        true
+      ],
+      "source": "published_timetable_2026",
+      "stops": [
+        {
+          "station_code": "CNB",
+          "seq": 1,
+          "arr_min": 1720,
+          "dep_min": 1725,
+          "day_offset": 1,
+          "platform_hint": "8"
+        },
+        {
+          "station_code": "ON",
+          "seq": 2,
+          "arr_min": 1750,
+          "dep_min": 1752,
+          "day_offset": 1,
+          "platform_hint": "1",
+          "source": "estimate"
+        },
+        {
+          "station_code": "LKO",
+          "seq": 3,
+          "arr_min": 1855,
+          "dep_min": 1865,
+          "day_offset": 1,
+          "platform_hint": "4"
+        },
+        {
+          "station_code": "BSB",
+          "seq": 4,
+          "arr_min": 2310,
+          "dep_min": 2320,
+          "day_offset": 1,
+          "platform_hint": "3"
+        }
+      ]
+    },
+    {
+      "train_no": "14204",
+      "name": "Lucknow Varanasi Intercity",
+      "train_type": "EXP",
+      "runs_on": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ],
+      "source": "published_timetable_2026",
+      "stops": [
+        {
+          "station_code": "LKO",
+          "seq": 1,
+          "arr_min": null,
+          "dep_min": 395,
+          "day_offset": 0,
+          "platform_hint": "5"
+        },
+        {
+          "station_code": "BSB",
+          "seq": 2,
+          "arr_min": 715,
+          "dep_min": null,
+          "day_offset": 0,
+          "platform_hint": "7"
+        }
+      ]
+    },
+    {
+      "train_no": "13006",
+      "name": "Amritsar Howrah Mail",
+      "train_type": "EXP",
+      "runs_on": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ],
+      "source": "published_timetable_2026",
+      "stops": [
+        {
+          "station_code": "LKO",
+          "seq": 1,
+          "arr_min": 2075,
+          "dep_min": 2090,
+          "day_offset": 1,
+          "platform_hint": "2"
+        },
+        {
+          "station_code": "BSB",
+          "seq": 2,
+          "arr_min": 2445,
+          "dep_min": 2460,
+          "day_offset": 1,
+          "platform_hint": "5"
+        }
+      ]
+    },
+    {
+      "train_no": "12370",
+      "name": "Kumbha SF Express",
+      "train_type": "SF",
+      "runs_on": [
+        true,
+        true,
+        false,
+        true,
+        true,
+        false,
+        true
+      ],
+      "source": "published_timetable_2026",
+      "stops": [
+        {
+          "station_code": "LKO",
+          "seq": 1,
+          "arr_min": 1920,
+          "dep_min": 1930,
+          "day_offset": 1,
+          "platform_hint": "3"
+        },
+        {
+          "station_code": "BSB",
+          "seq": 2,
+          "arr_min": 2230,
+          "dep_min": 2240,
+          "day_offset": 1,
+          "platform_hint": "2"
+        }
+      ]
+    },
+    {
+      "train_no": "04214",
+      "name": "Kanpur Varanasi Passenger Express",
+      "train_type": "PEXP",
+      "runs_on": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ],
+      "source": "estimate",
+      "stops": [
+        {
+          "station_code": "CNB",
+          "seq": 1,
+          "arr_min": null,
+          "dep_min": 435,
+          "day_offset": 0,
+          "platform_hint": "9"
+        },
+        {
+          "station_code": "ON",
+          "seq": 2,
+          "arr_min": 465,
+          "dep_min": 468,
+          "day_offset": 0,
+          "platform_hint": "2"
+        },
+        {
+          "station_code": "LKO",
+          "seq": 3,
+          "arr_min": 560,
+          "dep_min": 575,
+          "day_offset": 0,
+          "platform_hint": "7"
+        },
+        {
+          "station_code": "BSB",
+          "seq": 4,
+          "arr_min": 970,
+          "dep_min": null,
+          "day_offset": 0,
+          "platform_hint": "8"
+        }
+      ]
+    },
+    {
+      "train_no": "12312",
+      "name": "Netaji SF Express",
+      "train_type": "SF",
+      "runs_on": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ],
+      "source": "published_timetable_2026",
+      "stops": [
+        {
+          "station_code": "ALJN",
+          "seq": 1,
+          "arr_min": 1950,
+          "dep_min": 1955,
+          "day_offset": 1,
+          "platform_hint": "1"
+        },
+        {
+          "station_code": "CNB",
+          "seq": 2,
+          "arr_min": 2265,
+          "dep_min": 2275,
+          "day_offset": 1,
+          "platform_hint": "5"
+        }
+      ]
+    }
+  ]
+}
