@@ -1,0 +1,53 @@
+variable "region" {
+  type    = string
+  default = "ap-south-1"
+}
+variable "project" {
+  type    = string
+  default = "fog-mode"
+}
+variable "lambda_zip" {
+  type        = string
+  description = "Path relative to infra/ to the built Python 3.12 Lambda ZIP"
+  default     = "../build/lambda.zip"
+}
+variable "data_mode" {
+  type    = string
+  default = "ntes"
+  validation {
+    condition     = contains(["ntes", "replay"], var.data_mode)
+    error_message = "Choose ntes or replay."
+  }
+}
+variable "enable_demo_tick" {
+  type    = bool
+  default = false
+}
+variable "enable_poller" {
+  type        = bool
+  description = "Enable only after seeding and verifying integration."
+  default     = false
+}
+variable "alert_email" {
+  type        = string
+  default     = ""
+  description = "Optional SNS subscription; must be confirmed."
+}
+variable "webhook_url" {
+  type        = string
+  default     = ""
+  description = "Optional HTTPS SNS endpoint; must handle subscription confirmation."
+  validation {
+    condition     = var.webhook_url == "" || startswith(var.webhook_url, "https://")
+    error_message = "Webhook must use HTTPS."
+  }
+}
+variable "cors_origins" {
+  type        = list(string)
+  description = "Explicit frontend origins, not an authentication mechanism."
+  default     = ["http://localhost:5173"]
+}
+variable "lambda_memory" {
+  type    = number
+  default = 256
+}
