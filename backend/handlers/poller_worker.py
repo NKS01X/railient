@@ -1,12 +1,14 @@
 """Coalesce station polls, preserve good observations and persist evaluated trips."""
 from collections import defaultdict
-from datetime import date, datetime
+from datetime import date, datetime, timedelta
+from zoneinfo import ZoneInfo
 import logging
 import os
 import time
 from .runtime import dependencies, provider
 from .notifications import publish
 from .risk_adapter import evaluate, RiskNotReady
+from backend.core.fallback_finder import FallbackFinder
 
 LOG = logging.getLogger(__name__)
 TERMINAL = {'MISSED', 'CANCELLED'}
@@ -82,6 +84,18 @@ def run_cycle(deps, source, now, risk=evaluate, notifier=publish):
     def finish(trip, observations, metadata):
         try:
             result = risk(trip, observations, metadata, now)
+            if result['state'] in {'WATCH', 'AT_RISK', 'MISSED', 'CANCELLED'} and 'fallbacks' not in result:
+                # Person 2 supplies projected arrival and required transfer time in minutes.
+                if result.get('eta_1_epoch') is not None and result.get('tau_min') is not None and deps.get('timetable'):
+                    try:
+                        ready = datetime.fromtimestamp(max(now, result['eta_1_epoch']), ZoneInfo('Asia/Kolkata')) + timedelta(minutes=result['tau_min'])
+                        finder = FallbackFinder(deps['timetable'])
+                        result['fallbacks'] = [x.to_dict() for x in finder.find(
+                            trip['interchange_code'], trip['leg2_dest_code'], ready, ready.date(),
+                            max_results=3, exclude_train_nos={trip['leg2_no']})]
+                    except Exception:
+                        LOG.exception('fallback lookup failed')
+                        result['fallbacks_status'] = 'unavailable'
             changed = result['state'] != trip['alert_state']
             should_notify = changed and result['state'] != 'SAFE'
             fields = {'last_eval_at': now, 'last_risk_payload': result, 'alert_state': result['state'],
@@ -104,7 +118,7 @@ def run_cycle(deps, source, now, risk=evaluate, notifier=publish):
             LOG.exception('evaluation failed for %s', trip['id'])
 
     for trip in far:
-        if now - (trip.get('last_far_poll_at') or 0) < 1800:
+        if trip.get('last_far_poll_at') is not None and now - trip['last_far_poll_at'] < 1800:
             continue
         try:
             station = trip['interchange_code']
@@ -142,7 +156,8 @@ def run_cycle(deps, source, now, risk=evaluate, notifier=publish):
                         reading = get_target(station, train, day)
                     old = state.record(station, train, day, reading)
                     observations.append({**old, 'source_error': reading.get('source_error')})
-                finish(trip, observations, {**metadata, 'tier': 2, 'board_hours': window})
+                finish(trip, observations, {**metadata, 'tier': 2, 'board_hours': window,
+                    'exceptions': {train: get_exceptions(train) for train, _ in leg_keys(trip)}})
             except Exception:
                 metrics['errors'] += 1
                 LOG.exception('near poll failed')
