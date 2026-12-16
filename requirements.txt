@@ -1,0 +1,3 @@
+boto3>=1.34,<2
+httpx>=0.27,<1
+ntes-client==0.1.3
