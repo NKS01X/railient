@@ -1,0 +1,61 @@
+{
+  "_note": "SAMPLE profiles for the demo corridor NDLS-ALJN-CNB-LKO-BSB (+ PRYJ, a candidate). Platform counts and walk times are APPROXIMATE and UNVERIFIED (verified=false). Person 1 owns the real file; time the walks at the demo stations, fill walk_matrix (minutes, solo adult, platform-to-platform excluding finding the coach) and set verified=true. Until then the engine tells users the walking time is an estimate.",
+  "stations": [
+    {
+      "code": "NDLS",
+      "name": "New Delhi",
+      "tier": "NSG1",
+      "n_platforms": 16,
+      "has_lift": true,
+      "verified": false
+    },
+    {
+      "code": "ALJN",
+      "name": "Aligarh Jn",
+      "tier": "NSG2",
+      "n_platforms": 6,
+      "has_lift": true,
+      "verified": false
+    },
+    {
+      "code": "CNB",
+      "name": "Kanpur Central",
+      "tier": "NSG1",
+      "n_platforms": 10,
+      "has_lift": true,
+      "verified": false
+    },
+    {
+      "code": "ON",
+      "name": "Unnao Jn",
+      "tier": "NSG4",
+      "n_platforms": 4,
+      "has_lift": false,
+      "verified": false
+    },
+    {
+      "code": "LKO",
+      "name": "Lucknow Charbagh",
+      "tier": "NSG1",
+      "n_platforms": 9,
+      "has_lift": true,
+      "verified": false
+    },
+    {
+      "code": "BSB",
+      "name": "Varanasi Jn",
+      "tier": "NSG1",
+      "n_platforms": 9,
+      "has_lift": true,
+      "verified": false
+    },
+    {
+      "code": "PRYJ",
+      "name": "Prayagraj Jn",
+      "tier": "NSG1",
+      "n_platforms": 10,
+      "has_lift": true,
+      "verified": false
+    }
+  ]
+}
