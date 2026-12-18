@@ -1,3 +1,7 @@
+<p align="center">
+  <img src="docs/assets/railient.webp" alt="Railient honey badger mascot" width="220" />
+</p>
+
 # Fog Mode
 
 Fog Mode is a railway connection-risk and recovery system for passengers changing trains in India. It combines timetable information, running-status observations and probabilistic delay estimates to identify connections that may be missed and rank alternative services.
