@@ -51,3 +51,23 @@ variable "lambda_memory" {
   type    = number
   default = 256
 }
+
+variable "prediction_mode" {
+  type        = string
+  description = "Seasonal poller inference. Other months always use the mathematical engine."
+  default     = "hybrid"
+  validation {
+    condition     = contains(["hybrid", "shadow", "mathematical"], var.prediction_mode)
+    error_message = "Choose hybrid, shadow or mathematical."
+  }
+}
+
+variable "poller_reserved_concurrency" {
+  type        = number
+  description = "Use -1 for the account pool. Set 1 when the account has spare reserved concurrency."
+  default     = -1
+  validation {
+    condition     = contains([-1, 1], var.poller_reserved_concurrency)
+    error_message = "Use -1 or 1."
+  }
+}

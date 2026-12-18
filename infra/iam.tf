@@ -25,11 +25,11 @@ resource "aws_iam_role_policy" "data" {
     Version = "2012-10-17"
     Statement = concat([
       {
-        Effect = "Allow"
-        Action = ["dynamodb:GetItem", "dynamodb:PutItem", "dynamodb:UpdateItem", "dynamodb:DeleteItem", "dynamodb:Query", "dynamodb:BatchWriteItem"]
+        Effect   = "Allow"
+        Action   = ["dynamodb:GetItem", "dynamodb:PutItem", "dynamodb:UpdateItem", "dynamodb:DeleteItem", "dynamodb:Query", "dynamodb:BatchWriteItem"]
         Resource = [aws_dynamodb_table.trips.arn, "${aws_dynamodb_table.trips.arn}/index/GSI1", aws_dynamodb_table.timetable.arn, aws_dynamodb_table.state.arn]
       }
-      ], each.key == "poller" || (var.enable_demo_tick && var.data_mode == "replay") ? [{
+      ], each.key == "poller" ? [{
         Effect   = "Allow"
         Action   = ["sns:Publish"]
         Resource = [aws_sns_topic.alerts.arn]
