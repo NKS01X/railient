@@ -99,7 +99,7 @@ def evaluate(examples: str, artifacts: str, limit: int = 20000, out: str = None)
                data_provenance_kind=prov.get("kind"), data_source=prov.get("source"),
                evaluation_only=bool(meta.get("evaluation_only")), months_missing=meta.get("months_missing"),
                examples_sha256=ex_sha, examples_match_training=(ex_sha == meta.get("examples_sha256")),
-               test_period=(meta.get("training_period") or {}).get("test_period"))
+               test_period=[min(r["run_date"] for r in used), max(r["run_date"] for r in used)])
     if prov.get("kind") != "real":
         rep["recommendation"] = pv.NOT_EVIDENCE.format(kind=prov.get("kind")) + " Do not switch modes on this."
     elif meta.get("evaluation_only"):

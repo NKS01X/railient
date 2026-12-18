@@ -13,16 +13,10 @@ The backend separates the dependency-light risk engine from railway data access,
 
 The timetable repository and seed script use `TRAIN#<no>/META`, `STATION#<code>/TIER`, and `SRC#DST/<time>#<train>` plus route metadata/locks. Keep that existing key layout; do not seed a second incompatible PairIndex. `SEARCH#<query>/RESULTS` is added by the backend. Station observation keys are `STN#<code>/TRN#<train>#<origin_date>` to prevent a previous day's delayed service from contaminating a new trip. Far-out observations use `TRN#<train>/RUN#<origin_date>`.
 
-Train creation currently uses stored the railway-data layer metadata or the curated JSON fallback. On-demand full-train schedule ingestion and strict run-date parsing for unknown trains still need the verified NTES response adapter; unknown services are rejected rather than guessed. Seed the DynamoDB timetable before testing fallback search. The railway-data layer's route service provides lazy pair lookups. The current provider reports one delay value, not distinct arrival and departure delays; the integration passes the actual raw observation and does not manufacture either value.
+Train creation first checks a validated schedule at `TRAIN#<no>/SCHEDULE` in live mode. Stored metadata and seed trains are fallbacks. Live monitoring stores typed histories on each trip alongside the engine state. The legacy delay adapter also supports station-level history.
 
-## Polling and alerts
+## Monitoring and replay
 
-The scheduled worker is limited to one concurrent invocation. It groups near trips by station and asks for one 2, 4, or 8 hour board; a missing/stale train is queried individually with a per-sweep deduplication cache. Far trips use targeted observations and exception checks. Board errors and empty boards are treated as ambiguous, not as cancellations. The risk adapter receives observation errors and the previous reliable observations. Once the cloud-to-engine adapter is wired it can return states and a projected arrival; the worker then calls the existing fallback finder where applicable.
+See [backend integration](../docs/integration.md) for request grouping, live observations, retry behavior and calibration. See the [API contract](../docs/api.md) for authentication and replay actions. The [ML guide](../ml/README.md) explains seasonal opt-in.
 
-Risk transitions persist before notification. Notification messages use SNS protocol-specific JSON with a readable email body. Same-state re-alerts and durable SNS retry/outbox handling are not implemented; a publish failure is logged after the state write and requires recovery. The the risk engine state machine owns hysteresis and cancellation/miss decisions. Fallback candidates still require full live delay overlays and exact 24-hour filtering for final spec compliance.
-
-`/demo/tick` is deliberately disabled unless both replay mode and the explicit flag are set. The replay controls must be connected to the HTTP runtime. Live API and replay tick concurrency should be checked during integration.
-
-## Offline engine
-
-Run `python -m backend.cli all` from the root to exercise deterministic scenarios. The domain risk engine, observation history, transfer estimates, state machine and replay logic are documented in [the technical reference](../docs/risk_engine.md). The AWS runtime still requires an explicit adapter and replay factory integration.
+Run `python -m backend.cli all` from the repository root to exercise deterministic scenarios without network access.

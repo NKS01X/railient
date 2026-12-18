@@ -77,8 +77,6 @@ class FallbackFinder:
                 boarding_date = service_date + timedelta(days=day_shift)
                 route_res = self._service.resolve_route(src_u, dst_u, boarding_date)
                 if route_res.status in ("NOT_FOUND", "ERROR") or not route_res.departures:
-                    if day_shift == 0 and route_res.status == "NOT_FOUND":
-                        return []
                     continue
 
                 for dep in route_res.departures:
@@ -130,7 +128,7 @@ class FallbackFinder:
                             )
                             note_suffix = "; rescheduled"
 
-                    if skip_train or dep_dt < min_board_dt:
+                    if skip_train or dep_dt < min_board_dt or dep_dt > after_ist + timedelta(hours=24):
                         continue
 
                     wait_min = int((dep_dt - after_ist).total_seconds() // 60)

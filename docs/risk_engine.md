@@ -1,12 +1,14 @@
 # Risk engine and replay — technical reference
 
+See [current runtime integration](integration.md) for the worker, delivery, calibration and remaining field checks. The version notes below describe earlier design milestones.
+
 This module is the risk engine, alert state machine, alternative-train ranking, timetable lookup logic and replay simulator. It's pure Python (standard library only), with no AWS, numpy or GPU. A tick with 6 alternative trains takes about 13 ms per trip.
 
 ```
 python -m backend.cli                                       # all 10 scenarios + expectation checks (same as `all`)
 python -m backend.cli run data/scenarios/demo_story.json --reasons
 python -m backend.cli run data/scenarios/fog_creep.json --json mock.json   # mock API data for the frontend
-pip install pytest && python -m pytest -q                   # 263 tests with requirements-ml installed (~16 s); ML tests skip without it
+python -m pytest -q   # install backend, dev and optional ML dependencies first
 FOG_SLOW=1 python -m pytest -q -k fuzz                      # optional: fuzz at full 2,000-sample size (~30 s)
 python -m backend.calibration delays boards.jsonl --fit     # score + fit delay forecasts on logged boards
 python -m backend.calibration connections outcomes.jsonl    # Brier / reliability of P(miss) vs real outcomes
@@ -52,7 +54,7 @@ This is a **simulation-tested prototype**. It has never seen a real NTES respons
 - Key observation history by run too (StationState SK e.g. `TRAIN#<no>#<service_date>`).
 - Load the model with `load_predictor()`.
 
-**Still true:** every model result in this repo comes from **synthetic** data and shows the pipeline works, not real-world performance. Probabilities stay labelled experimental.
+The [ML guide](../ml/README.md) describes the real delay evaluation. Connection probabilities remain experimental.
 
 ## v4: optional ML delay predictor + final integration fixes
 
@@ -93,7 +95,7 @@ ONLINE (Lambda)
 ### Findings while building it (each is fixed or guarded, and tested)
 
 1. **`remaining_stops` dropped from the schema.** The dataset counts every stop; the railway-data layer's corridor timetable omits non-corridor stops. The same trip would have a different value live than in training. `remaining_sched_min` carries the same signal identically.
-2. **Unseen months.** `month` is numeric, so a month absent from training (a split ending in December, testing in January) is silently routed to another season's branch. On synthetic data this collapsed 80% coverage to 50%. The model refuses unseen months (math fallback), and live loading requires all 12 months in the training partition. Use `--evaluation-only` for narrower offline studies.
+2. **Unseen months.** `month` is numeric, so a month absent from training (a split ending in December, testing in January) is silently routed to another season's branch. On synthetic data this collapsed 80% coverage to 50%. The model refuses unseen months (math fallback), and general-purpose live loading requires all 12 months in the training partition. Use `--evaluation-only` for narrower offline studies.
 3. **pandas 3 timestamp units.** Timestamps are stored in microseconds, so `astype(int64) // 1e9` is 1,000× wrong. The conversion is now unit-independent, and a delay-consistency check catches this class of bug (it flagged 15,158 rows before the fix).
 4. **Conformal calibration.** The validation period sets a widening of Q10/Q90 (stored in metadata, applied at inference), so the 80% band is calibrated by data rather than assumed.
 5. **The PDF's symmetric normal discards skew.** The quantile distribution keeps it.
@@ -104,7 +106,7 @@ On a synthetic year in the dataset's schema: after calibration the 80% coverage 
 
 ### Rollout (decision gate)
 
-1. Follow the [ML guide](../ml/README.md) with a verified manifest and all twelve months in training. Omit `--evaluation-only` for a deployment candidate. The bundled weights are restricted to offline use.
+1. Follow the [ML guide](../ml/README.md) with a verified manifest and all twelve months in training. Omit `--evaluation-only` for a deployment candidate. The bundled weights also support the explicit seasonal opt-in documented in the ML guide.
 2. Deploy with `mode="shadow"`: ML is recorded in `evaluation.prediction`, and alerts don't change.
 3. Switch to `mode="hybrid"` **only if** `evaluate.py` says so: ML beats **the mathematical engine** on pinball loss, *and* 80% coverage is within 0.75–0.85 on held-out (ideally winter) data.
 4. Probabilities stay labelled experimental until `backend.calibration connections` has scored real outcomes.

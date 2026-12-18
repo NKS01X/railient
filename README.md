@@ -2,17 +2,17 @@
 
 Fog Mode is a railway connection-risk and recovery system for passengers changing trains in India. It combines timetable information, running-status observations and probabilistic delay estimates to identify connections that may be missed and rank alternative services.
 
-The core mathematical engine works without machine learning. An optional XGBoost quantile predictor supports offline experimentation with historical delay data.
+The core mathematical engine works without machine learning. An optional XGBoost quantile predictor supports seasonal inference and offline evaluation.
 
 ## Current capabilities
 
 | Component | Implementation | Status |
 | --- | --- | --- |
-| Railway data | Timetable cache, NTES transport, route lookup and fallback search | Live response validation pending |
-| Risk engine | Delay distributions, transfer uncertainty and missed-connection probability | Replay prototype |
-| Alert logic | Hysteresis, cancellation confirmation, recovery ranking and outbox contract | Domain logic present |
-| AWS backend | Trip API, DynamoDB repositories, scheduled polling and SNS | Cloud-to-engine adapter integration pending |
-| Machine learning | Historical data preparation, quantile training, evaluation and inference | [Evaluation-only weights](ml/README.md) cover October–December. Live mode defaults to math. |
+| Railway data | Timetable cache, NTES transport, route lookup and fallback search | Normal NTES samples checked, disruption coverage partial |
+| Risk engine | Delay distributions, transfer uncertainty and missed-connection probability | Integrated with replay and polling |
+| Alert logic | Hysteresis, cancellation confirmation, recovery ranking and outbox contract | Transactional queue tested locally |
+| AWS backend | Trip API, DynamoDB repositories, scheduled polling and SNS | Tested with simulated storage and notifications |
+| Machine learning | Historical data preparation, quantile training, evaluation and inference | [Opt-in seasonal weights](ml/README.md) cover October–December. Live mode defaults to math. |
 | Infrastructure | Terraform, Lambda packaging and LocalStack | Deployment not verified |
 | Web client | React/Vite dashboard | Not included yet |
 
@@ -22,7 +22,7 @@ The core mathematical engine works without machine learning. An optional XGBoost
 flowchart TD
     A[Railway data / timetable] --> B[Provider and cache]
     C[Replay scenarios] --> D[Observation history]
-    B -. integration .-> D
+    B --> D
     D --> E[Mathematical predictor]
     D --> M[Optional quantile predictor]
     E --> R[Connection risk]
@@ -33,8 +33,8 @@ flowchart TD
     API[Trip API Lambda] --> DB[(DynamoDB)]
     EB[EventBridge] --> W[Poller Lambda]
     W --> DB
-    W -. adapter pending .-> R
-    W --> SNS[SNS]
+    W --> D
+    O --> SNS[SNS]
 ```
 
 Missing observations are not treated as zero delay. Train-run identity, freshness and uncertainty are represented explicitly. Internal timestamps use UTC epoch seconds; delay and transfer durations are expressed in minutes.
@@ -76,7 +76,7 @@ python -m pytest -q
 python -m scripts.seed_dynamodb --dry-run
 ```
 
-Replay runs on synthetic scenarios without AWS or live railway calls. The combined repository must still pass integration tests; the presence of source code does not establish live service readiness.
+Replay runs on synthetic scenarios without AWS or live railway calls. The integration tests use isolated storage and simulated delivery.
 
 For optional training, use a separate environment compatible with the pinned packages in [ML requirements](ml/requirements.txt). Follow the [ML guide](ml/README.md).
 
@@ -92,6 +92,6 @@ For optional training, use a separate environment compatible with the pinned pac
 
 ## Deployment and limitations
 
-The infrastructure defaults to a disabled poller and IAM-authenticated trip routes. Only the health endpoint is public. Per-user authorization and verified live railway integration remain outstanding. The risk estimates are experimental until calibrated on real delay and connection outcomes. Sample station walking times and generated replay observations are not measured field data.
+The infrastructure defaults to a disabled poller and IAM-authenticated trip routes. Only the health endpoint is public. The backend enforces ownership. Live authentication and delivery still require deployment checks. The risk estimates are experimental until calibrated on real delay and connection outcomes. Sample station walking times and generated replay observations are not measured field data.
 
 Keep credentials, Terraform state, real passenger identifiers and raw sensitive logs outside Git. Review Terraform plans and confirm SNS subscriptions before enabling the poller.
