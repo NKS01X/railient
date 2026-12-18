@@ -12,8 +12,11 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-      - run: pip install -r requirements.txt pytest
+      - run: pip install -r requirements.txt -r requirements-dev.txt xgboost-cpu==3.4.1 numpy pandas pyarrow
       - run: python -m pytest -q
+        env:
+          OMP_NUM_THREADS: "2"
+          OPENBLAS_NUM_THREADS: "1"
       - run: python -m scripts.seed_dynamodb --dry-run
   terraform:
     runs-on: ubuntu-latest

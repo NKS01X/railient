@@ -14,9 +14,11 @@ Environment:
 With no FOG_MODEL_DIR, or any problem with the artifact, the engine runs on
 the mathematical predictor and MODEL_STATUS says why (log it once).
 """
+
 from __future__ import annotations
 
 import logging
+from pathlib import Path
 import os
 import threading
 from typing import Optional
@@ -26,20 +28,22 @@ _LOCK = threading.Lock()
 _CACHE: dict = {}
 
 
-def get_predictor(artifact_dir: Optional[str] = None) -> tuple:
+def get_predictor(artifact_dir: Optional[str] = None, *, seasonal=False) -> tuple:
     """(predictor or None, status). Cached per artifact_dir for the process lifetime."""
     d = artifact_dir if artifact_dir is not None else os.environ.get("FOG_MODEL_DIR", "")
+    key = (d, seasonal)
     with _LOCK:
-        if d in _CACHE:
-            return _CACHE[d]
+        if key in _CACHE:
+            return _CACHE[key]
         if not d:
             res = (None, "NO_MODEL: FOG_MODEL_DIR not set")
         else:
             from backend.predictors.quantile_predictor import load_predictor
-            pred, reason = load_predictor(d)
+
+            pred, reason = load_predictor(d, seasonal=seasonal)
             res = (pred, "loaded " + pred.model_version) if pred else (None, reason)
         LOG.info("delay predictor: %s", res[1])
-        _CACHE[d] = res
+        _CACHE[key] = res
         return res
 
 
@@ -47,8 +51,13 @@ def engine_from_env(stations=None, environ=None):
     """(RiskEngine, model_status) built from the environment, model loaded once."""
     from backend.core.config import EngineConfig
     from backend.core.risk_engine import RiskEngine
+
     env = os.environ if environ is None else environ
     cfg = EngineConfig.from_env(env)
-    pred, status = get_predictor(env.get("FOG_MODEL_DIR", "")) if cfg.prediction.mode != "mathematical" \
-        else (None, "mathematical mode: no model loaded")
+    seasonal = env.get("FOG_SEASONAL_ML", "").lower() == "true"
+    default_dir = str(Path(__file__).resolve().parents[2] / "ml/artifacts_eval") if seasonal else ""
+    if cfg.prediction.mode == "mathematical":
+        pred, status = None, "mathematical mode: no model loaded"
+    else:
+        pred, status = get_predictor(env.get("FOG_MODEL_DIR", default_dir), seasonal=seasonal)
     return RiskEngine(cfg, stations, predictor=pred), status

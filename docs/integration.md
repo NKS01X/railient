@@ -1,37 +1,38 @@
-# Integration boundaries
+# Backend integration
 
-## Risk engine adapter
+## Monitoring
 
-`backend.handlers.risk_adapter` loads `backend.core.risk_engine.evaluate_trip` when present. This is a proposed narrow adapter, not a claim that the risk engine has already implemented this signature:
+The worker groups trips within eight hours of arrival by interchange. It fetches one NTES board per station and uses targeted runs for missing trains and upstream ML reports. More distant trips use targeted checks at most every 30 minutes. The worker shares run and exception requests within a cycle. The scheduled entry point returns immediately in replay mode.
 
-```python
-def evaluate_trip(*, trip, observations, poll_metadata, now_epoch):
-    # Adapt shared Trip / TrainObservation models and run RiskEngine + StateMachine.
-    # Return JSON-compatible values; no boto3 in the domain engine.
-    return {
-        "state": "WATCH",
-        "p_miss": 0.42,
-        "eta_1_epoch": 0,  # replace with real projected arrival epoch
-        "tau_min": 25,
-        "consecutive_risk_ticks": 2,
-        "consecutive_safe_ticks": 0,
-    }
+The timetable adapter caches validated schedules for six hours. A failed refresh can use the last successful schedule. A published list of origin run dates takes precedence over a weekly match. The worker matches trains against the scheduled interchange time and checks the origin date on targeted calls. A confirmed earlier arrival can anchor ML. An ETA alone cannot.
+
+`risk_adapter.evaluate` restores monitor state and train histories, ingests observations and exception signals, and calls `evaluate_tick`. Failed polls let existing readings age. On warnings the worker looks up departures within 24 hours of projected transfer readiness and ranks them with live board observations where available. Only the final evaluation advances the stored state. `domain_status` preserves the full engine status when the API groups warning levels.
+
+## Delivery
+
+The conditional trip update and notification insert share a transaction. The worker leases due OUTBOX records for three minutes and retries failed sends with backoff. Six failures move an item to FAILED. Superseded notices and notices older than an hour are discarded. Stopping a trip clears its pending notice. A cancellation correction requires a recorded successful cancellation publish.
+
+Delivery is at least once. Consumers should deduplicate by `event_id`. A successful publish confirms acceptance by the messaging service. It cannot confirm receipt by a passenger. The existing topic is shared. Keep real notifications disabled until recipient isolation, permissions and delivery have been verified.
+
+## Verification
+
+Install the backend and development requirements plus the ML dependencies described in the [ML guide](../ml/README.md). Run from the repository root.
+
+```sh
+OMP_NUM_THREADS=2 OPENBLAS_NUM_THREADS=1 python -m pytest -q
+python -m backend.cli all
+python -m scripts.seed_dynamodb --dry-run
 ```
 
-This example illustrates the shape only. `observations` contains leg 1 then leg 2, each with raw the railway-data layer data, observed time, platform, rolling history and source error. An absent observation is represented by an empty/error-bearing object, never a zero-minute delay. `poll_metadata` includes tier, exceptions and near-station poll health. Canonical states are SAFE, WATCH, AT_RISK, STALE, MISSED and CANCELLED. The adapter must evaluate freshness, cancellations, transfer uncertainty and hysteresis. Additional risk payload fields are preserved; `fallbacks` can be supplied directly or the worker can use the railway-data layer's finder with `eta_1_epoch` and `tau_min`.
+The integration suite uses Moto tables and a simulated notifier. It covers owner isolation, replay, schedule refresh, cancellation and restoration, retries and collection of passenger outcomes. Recorded observations can be evaluated locally with these commands.
 
-The replay factory currently expects `backend.providers.replay.ReplayDelayProvider`. The imported replay implementation exposes ReplayProvider and deterministic scenario controls. The factory expects ReplayDelayProvider and a separate HTTP action contract; those interfaces still need to be reconciled. The worker's scheduled entry point currently uses wall-clock time, so use demo ticks for replay until a shared simulated clock is wired.
+```sh
+python -m backend.calibration delays boards.jsonl
+python -m backend.calibration connections outcomes.jsonl
+```
 
-## Remaining integration checks
+Set `FOG_BOARD_LOG` to a private writable JSONL path to append station boards. Logging defaults off. Use one outcome response per trip in the second file. Trips without a forecast at least 30 minutes before departure are excluded from scoring.
 
-1. Freeze the exact the risk engine model exports and risk adapter signature; do not duplicate domain types.
-2. Verify NTES 0.1.3 live response shapes and TLS in Python 3.12 Lambda. The pinned library is intentionally preserved; do not assume a later release's TLS behavior exists in 0.1.3.
-3. Add live train schedule ingestion, current date-specific runs, exception date validation and stale-on-error fallback for timetable META. Seeded route behavior is not proof of corridor-agnostic live support.
-4. Confirm provider service-date semantics; board observations must match the origin date, not the interchange calendar date. Targeted calls must report meaningful station status. Validate real delay observations before enabling the schedule.
-5. Integrate live delay overlay and exact horizon on fallbacks, cancellation handling, and probability/state-machine tests.
-6. Confirm SNS subscribers, durable retry strategy, replay isolation, per-user access, and browser authentication before real deployment.
-7. Integrate React with the API, exercise LocalStack and AWS, and verify complete end-to-end flows.
+## Outstanding field checks
 
-## Optional ML
-
-The risk engine accepts an optional XGBoost predictor. The [bundled model](../ml/README.md) supports offline evaluation only. Use `engine_from_env` for optional loading and mathematical fallback. Keep training offline and measure inference memory and cold starts before changing Lambda packaging.
+Live samples included a normal schedule, station board, train search, run status and empty exception result. Partial cancellations, diversions and overnight exception dates still need verified live examples. Station walking times require local measurement. Real passenger responses are needed to calibrate connection risk. Deployment, identity provider setup and messaging remain separate operational work.
