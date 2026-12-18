@@ -15,6 +15,7 @@ import sys
 
 from backend.core.models import AlertKind
 from backend.core.risk_engine import RiskEngine
+from backend.predictors.runtime import engine_from_env
 from backend.core.state_machine import AlertStateMachine
 from backend.core.timeutil import fmt_ist
 from backend.core.transfer import default_registry
@@ -119,7 +120,7 @@ def main(argv=None) -> int:
         argv = ["all"] + argv            # `python -m backend.cli [--quiet]` == `... all [--quiet]`
     args = ap.parse_args(argv)
 
-    engine = RiskEngine(stations=default_registry())
+    engine, _ = engine_from_env(stations=default_registry())
     machine = AlertStateMachine(engine.cfg)
 
     if args.cmd == "run":

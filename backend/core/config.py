@@ -200,5 +200,26 @@ class EngineConfig:
                 setattr(obj, k, v)
         return cfg
 
+    @classmethod
+    def from_env(cls, environ=None) -> "EngineConfig":
+        """Operational overrides without code changes (Lambda environment):
+          FOG_ENGINE_CONFIG      path to a JSON file in the from_dict format
+          FOG_PREDICTION_MODE    mathematical | shadow | hybrid
+        Secrets never live here: this config holds no credentials."""
+        import json
+        import os
+        env = os.environ if environ is None else environ
+        data = {}
+        path = env.get("FOG_ENGINE_CONFIG")
+        if path:
+            with open(path, encoding="utf-8") as fh:
+                data = json.load(fh)
+        mode = env.get("FOG_PREDICTION_MODE")
+        if mode:
+            if mode not in ("mathematical", "shadow", "hybrid", "ml"):
+                raise ValueError(f"FOG_PREDICTION_MODE={mode!r} is not a known mode")
+            data.setdefault("prediction", {})["mode"] = mode
+        return cls.from_dict(data)
+
 
 DEFAULT_CONFIG = EngineConfig()

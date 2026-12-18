@@ -9,3 +9,9 @@ build/
 *.tfplan
 *.tfvars
 !*.tfvars.example
+
+# Offline ML inputs, scratch data and generated models
+/data/hf/
+/ml/work/
+/ml/artifacts/
+/ml/artifacts_eval/evaluation_report.json

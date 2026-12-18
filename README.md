@@ -12,7 +12,7 @@ The core mathematical engine works without machine learning. An optional XGBoost
 | Risk engine | Delay distributions, transfer uncertainty and missed-connection probability | Replay prototype |
 | Alert logic | Hysteresis, cancellation confirmation, recovery ranking and outbox contract | Domain logic present |
 | AWS backend | Trip API, DynamoDB repositories, scheduled polling and SNS | Cloud-to-engine adapter integration pending |
-| Machine learning | Historical data preparation, quantile training, evaluation and inference | No trained artifacts or real-world validation |
+| Machine learning | Historical data preparation, quantile training, evaluation and inference | [Evaluation-only weights](ml/README.md) cover October–December. Live mode defaults to math. |
 | Infrastructure | Terraform, Lambda packaging and LocalStack | Deployment not verified |
 | Web client | React/Vite dashboard | Not included yet |
 

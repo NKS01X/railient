@@ -34,4 +34,4 @@ The replay factory currently expects `backend.providers.replay.ReplayDelayProvid
 
 ## Optional ML
 
-The XGBoost model belongs behind the the risk engine delay projection interface. Do not train it in the Lambda or alter the Terraform packaging until inference memory and cold starts are measured. The source includes a quantile inference interface and training pipeline, but no trained artifact.
+The risk engine accepts an optional XGBoost predictor. The [bundled model](../ml/README.md) supports offline evaluation only. Use `engine_from_env` for optional loading and mathematical fallback. Keep training offline and measure inference memory and cold starts before changing Lambda packaging.
