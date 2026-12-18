@@ -90,6 +90,17 @@ For optional training, use a separate environment compatible with the pinned pac
 - [ML pipeline](docs/ml_pipeline.md)
 - [Terraform and LocalStack](infra/README.md)
 
+## Deploy the backend
+
+With Python 3.12, pip, Terraform 1.7+ and a recent AWS CLI v2 installed, run from the repository root.
+
+```bash
+aws login --region ap-south-1
+python3.12 -m scripts.deploy
+```
+
+Review the account and Terraform plan before confirming billable resources. The command builds the API and ML layers, applies Terraform, seeds missing data and checks the endpoint. Use `python3.12 -m scripts.deploy build` for a local build without AWS. See the [deployment guide](infra/README.md) for profiles, state and polling.
+
 ## Deployment and limitations
 
 The infrastructure defaults to a disabled poller and IAM-authenticated trip routes. Only the health endpoint is public. The backend enforces ownership. Live authentication and delivery still require deployment checks. The risk estimates are experimental until calibrated on real delay and connection outcomes. Sample station walking times and generated replay observations are not measured field data.

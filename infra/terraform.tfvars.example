@@ -4,3 +4,6 @@ enable_demo_tick = false
 enable_poller    = false
 cors_origins     = ["http://localhost:5173"]
 # alert_email   = "your-confirmed-email@example.com"
+
+prediction_mode = "hybrid"
+# poller_reserved_concurrency = 1

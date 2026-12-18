@@ -17,11 +17,11 @@ resource "aws_apigatewayv2_integration" "lambda" {
 }
 resource "aws_apigatewayv2_route" "routes" {
   for_each = toset(concat([
-    "GET /health", "GET /meta/trains", "POST /trips", "GET /trips", "GET /trips/{id}", "DELETE /trips/{id}"
+    "GET /health", "GET /meta/trains", "POST /trips", "GET /trips", "GET /trips/{id}", "DELETE /trips/{id}", "POST /trips/{id}/outcome"
   ], var.enable_demo_tick && var.data_mode == "replay" ? ["POST /demo/tick"] : []))
-  api_id             = aws_apigatewayv2_api.http.id
-  route_key          = each.key
-  target             = "integrations/${aws_apigatewayv2_integration.lambda.id}"
+  api_id    = aws_apigatewayv2_api.http.id
+  route_key = each.key
+  target    = "integrations/${aws_apigatewayv2_integration.lambda.id}"
   # AWS_IAM by default: requests must be SigV4-signed. No unauthenticated trip listing.
   authorization_type = each.key == "GET /health" ? "NONE" : "AWS_IAM"
 }
