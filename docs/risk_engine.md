@@ -56,7 +56,7 @@ This is a **simulation-tested prototype**. It has never seen a real NTES respons
 
 ## v4: optional ML delay predictor + final integration fixes
 
-**Nothing changes by default.** `config.prediction.mode = "mathematical"` runs exactly the v3.2 engine. The ML path is an *optional second predictor* behind an interface. `backend/` never imports XGBoost (a test enforces this), and every failure falls back to the mathematical projection with a recorded reason.
+**Nothing changes by default.** `config.prediction.mode = "mathematical"` runs exactly the v3.2 engine. The ML path is an *optional second predictor* behind an interface. XGBoost is loaded only when needed, and every failure falls back to the mathematical projection with a recorded reason.
 
 ### How the pieces fit
 
@@ -66,7 +66,8 @@ OFFLINE (training environment with dataset access)
                                                   ml/evaluate.py: ML vs persistence vs slope vs THE MATHEMATICAL ENGINE
 ONLINE (Lambda)
   NTES live_status "arrived at X" -> StopReport -> TrainHistory.stop_reports
-  RiskEngine(predictor=QuantilePredictor("ml/artifacts")).leg1_projection(...)
+  engine, status = engine_from_env(stations)
+  engine.leg1_projection(...)
      mode mathematical | shadow (record ML, decide with math) | hybrid (ML when valid, else math)
   -> the SAME leg-1 projection feeds P(miss), the timeline and the alternatives
 ```
@@ -92,7 +93,7 @@ ONLINE (Lambda)
 ### Findings while building it (each is fixed or guarded, and tested)
 
 1. **`remaining_stops` dropped from the schema.** The dataset counts every stop; the railway-data layer's corridor timetable omits non-corridor stops. The same trip would have a different value live than in training. `remaining_sched_min` carries the same signal identically.
-2. **Unseen months.** `month` is numeric, so a month absent from training (a split ending in December, testing in January) is silently routed to another season's branch. On synthetic data this collapsed 80% coverage to 50%. The model refuses unseen months (math fallback), and since v4.1 **training refuses to run unless all 12 months are in the training partition** (about 17+ months of source data).
+2. **Unseen months.** `month` is numeric, so a month absent from training (a split ending in December, testing in January) is silently routed to another season's branch. On synthetic data this collapsed 80% coverage to 50%. The model refuses unseen months (math fallback), and live loading requires all 12 months in the training partition. Use `--evaluation-only` for narrower offline studies.
 3. **pandas 3 timestamp units.** Timestamps are stored in microseconds, so `astype(int64) // 1e9` is 1,000× wrong. The conversion is now unit-independent, and a delay-consistency check catches this class of bug (it flagged 15,158 rows before the fix).
 4. **Conformal calibration.** The validation period sets a widening of Q10/Q90 (stored in metadata, applied at inference), so the 80% band is calibrated by data rather than assumed.
 5. **The PDF's symmetric normal discards skew.** The quantile distribution keeps it.
@@ -103,7 +104,7 @@ On a synthetic year in the dataset's schema: after calibration the 80% coverage 
 
 ### Rollout (decision gate)
 
-1. Train on the real newer config (≥ 12 months, including a winter): `python -m ml.prepare <parquets> --out ml/work/ex.parquet && python -m ml.train ml/work/ex.parquet --out ml/artifacts && python -m ml.evaluate ml/work/ex.parquet --artifacts ml/artifacts`
+1. Follow the [ML guide](../ml/README.md) with a verified manifest and all twelve months in training. Omit `--evaluation-only` for a deployment candidate. The bundled weights are restricted to offline use.
 2. Deploy with `mode="shadow"`: ML is recorded in `evaluation.prediction`, and alerts don't change.
 3. Switch to `mode="hybrid"` **only if** `evaluate.py` says so: ML beats **the mathematical engine** on pinball loss, *and* 80% coverage is within 0.75–0.85 on held-out (ideally winter) data.
 4. Probabilities stay labelled experimental until `backend.calibration connections` has scored real outcomes.
@@ -133,8 +134,8 @@ On a synthetic year in the dataset's schema: after calibration the 80% coverage 
 **Infrastructure and ML operations**
 - Download the newer config and run prepare/train/evaluate (≥ 12 months), with pinned `requirements-ml.txt`.
 - Upload `ml/artifacts/` to S3 with its `model_version`.
-- Lambda **container image** with xgboost. Construct `QuantilePredictor` once at module level, and pass `RiskEngine(cfg, stations, predictor=...)`.
-- Set `PREDICTION_MODE` → `cfg.prediction.mode` (start with `shadow`).
+- Lambda **container image** with xgboost. Use `backend.predictors.runtime.engine_from_env` at module level.
+- Set `FOG_MODEL_DIR` and `FOG_PREDICTION_MODE` (start with `shadow`).
 - Store `TrainHistory.stop_reports` on StationState. Call `live_status` for leg-1 trains politely (about every 10–15 min while upstream of the interchange).
 - Log `evaluation.prediction` (versions + `fallback_reason`) to S3/CloudWatch.
 - Pass `leg1_schedule=` to `evaluate_tick`.

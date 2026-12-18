@@ -58,6 +58,8 @@ def main(argv=None):
     from pathlib import Path
     Path(a.out).parent.mkdir(parents=True, exist_ok=True)
     generate(a.trains, a.days).to_parquet(a.out, index=False)
+    from ml import provenance as pv
+    pv.write(a.out, pv.synthetic(trains=a.trains, days=a.days))
 
 
 if __name__ == "__main__":
