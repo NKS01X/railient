@@ -1,0 +1,27 @@
+{
+ "kind": "exceptions",
+ "synthetic": true,
+ "args": {
+  "train_no": "12301"
+ },
+ "fetched_at": 1797737400,
+ "response": {
+  "Exceptions": [
+   {
+    "ExceptionDate": "20-Dec-2026",
+    "ExceptionType": "CANCELLED"
+   },
+   {
+    "ExceptionDate": "21-Dec-2026",
+    "ExceptionType": "DIVERTED"
+   }
+  ]
+ },
+ "expected": {
+  "ok": true,
+  "cancelled_on": {
+   "2026-12-20": true,
+   "2026-12-21": null
+  }
+ }
+}

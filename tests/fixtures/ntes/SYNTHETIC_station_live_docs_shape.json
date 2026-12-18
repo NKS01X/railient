@@ -1,0 +1,31 @@
+{
+ "kind": "station_live",
+ "synthetic": true,
+ "_note": "SYNTHETIC, built from ntes-client README example (ETA/ETD/Platform/'On Time'). Replace with real captures.",
+ "args": {
+  "station_code": "NDLS",
+  "hours": 4
+ },
+ "fetched_at": 1797737400,
+ "response": {
+  "TrainsAtStation": [
+   {
+    "TrainNumber": "12301",
+    "TrainName": "KOLKATA RAJDHANI",
+    "ETA": "16:30",
+    "ETD": "16:35",
+    "Platform": "16",
+    "DelayArr": "On Time",
+    "DelayDep": "On Time"
+   }
+  ]
+ },
+ "expected": {
+  "12301": {
+   "delay_arr_min": 0,
+   "delay_dep_min": 0,
+   "platform": "16",
+   "has_arrived": null
+  }
+ }
+}

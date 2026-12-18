@@ -1,0 +1,16 @@
+{
+ "kind": "exceptions",
+ "synthetic": true,
+ "args": {
+  "train_no": "12301"
+ },
+ "fetched_at": 1797737400,
+ "response": null,
+ "error": "request failed: No Exceptional Details found for train 12301 !!!",
+ "expected": {
+  "ok": true,
+  "cancelled_on": {
+   "2026-12-20": false
+  }
+ }
+}
