@@ -1,11 +1,11 @@
-# Fog Mode: the brain (Person 2), v4.1
+# Risk engine and replay — technical reference
 
 This module is the risk engine, alert state machine, alternative-train ranking, timetable lookup logic and replay simulator. It's pure Python (standard library only), with no AWS, numpy or GPU. A tick with 6 alternative trains takes about 13 ms per trip.
 
 ```
 python -m backend.cli                                       # all 10 scenarios + expectation checks (same as `all`)
 python -m backend.cli run data/scenarios/demo_story.json --reasons
-python -m backend.cli run data/scenarios/fog_creep.json --json mock.json   # mock API data for Person 4
+python -m backend.cli run data/scenarios/fog_creep.json --json mock.json   # mock API data for the frontend
 pip install pytest && python -m pytest -q                   # 263 tests with requirements-ml installed (~16 s); ML tests skip without it
 FOG_SLOW=1 python -m pytest -q -k fuzz                      # optional: fuzz at full 2,000-sample size (~30 s)
 python -m backend.calibration delays boards.jsonl --fit     # score + fit delay forecasts on logged boards
@@ -23,9 +23,9 @@ This is a **simulation-tested prototype**. It has never seen a real NTES respons
 | Station walking times | **Sample only**, unverified |
 | Replay scenarios / mock UI data | Yes (synthetic) |
 
-### P0: only teammates can do these (blocking real-data use)
+### Prerequisites for real-data validation
 
-1. **Person 1:** run `scripts/capture_ntes_samples.py` once (a handful of polite calls). Then run `pytest tests/test_ntes_fixtures.py` and fix `PLATFORM_KEYS` / `ARRIVED_KEYS` to match the real field names. Try to capture:
+1. **the railway-data layer:** run `scripts/capture_ntes_samples.py` once (a handful of polite calls). Then run `pytest tests/test_ntes_fixtures.py` and fix `PLATFORM_KEYS` / `ARRIVED_KEYS` to match the real field names. Try to capture:
    - a normal board
    - a fully cancelled train
    - a partly cancelled or short-terminated train
@@ -33,7 +33,7 @@ This is a **simulation-tested prototype**. It has never seen a real NTES respons
    - a diverted train
    - a train that has arrived or departed (`live_status`)
    - one exceptions response for a cancelled date, to confirm `ExceptionDate` is the start date
-2. **Person 3:** log **every** board poll to S3 as JSONL (`StationBoard.to_dict()`), starting now, and log "Did you make it?" answers. That is the calibration data. A few days of the corridor is enough to start.
+2. **the backend integration layer:** log **every** board poll to S3 as JSONL (`StationBoard.to_dict()`), and log "Did you make it?" answers. That is the calibration data. A few days of the corridor is enough to start.
 3. **Everyone:** measure platform-to-platform walking times at the demo stations. Fill `walk_matrix` (and `walk_matrix_step_free`), and only then set `verified: true`. Never set it just to hide the warning.
 
 ## v4.1: robustness patch (no architecture change)
@@ -46,7 +46,7 @@ This is a **simulation-tested prototype**. It has never seen a real NTES respons
 | 4 | Artifact validation was too thin | `validate_metadata()` checks: required fields, finite conformal widening ≥ 0, finite and ordered ranges on known numeric features, unique string vocab per categorical feature, valid `months_seen`. The model file must exist and be non-empty, and must load. The XGBoost **major** version must match, as must the feature count. Malformed → `NO_MODEL`; incompatible → `SCHEMA_MISMATCH`. **`load_predictor(dir)` returns `(None, reason)` instead of raising. Use it at Lambda init**, and the engine falls back to the mathematical projection with `fallback_reason="NO_MODEL"`. Training now clamps conformal widening at ≥ 0 (calibration may widen, never narrow) and records the raw value. | `test_malformed_artifacts_fail_safely` (9 cases), `test_missing_or_corrupt_model_file_falls_back` (missing / empty / corrupt → engine still works), `test_negative_conformal_score_never_narrows` |
 | 5 | Reports from different runs could be mixed | `StopReport.service_date` (the run's origin date, the same identity as the dataset's `start_date`) is **required**. `ingest_stop_report` groups by run: duplicate and order checks within the run only; the last 4 reports per run, for the 3 most recent runs. That matters because **long-distance daily trains have two runs en route at once**, so history is never wiped when a new run appears. A report whose scheduled time can't belong to its run's days is rejected. The engine reads reports only through `reports_for_run(h, trip.travel_date)`, so `delay_slope` can never combine two runs. New fallbacks: `OTHER_RUN_ONLY`, `NO_SERVICE_DATE`. | `test_daily_train_runs_never_share_reports`, `test_trip_with_only_other_runs_reports_falls_back`, `test_overnight_run_keeps_its_reports_across_midnight` (same run across the date change), `test_overlapping_daily_runs_are_kept_apart`, `test_run_history_is_bounded_per_run` |
 
-**For Person 3:**
+**For the backend integration layer:**
 - Stored `StopReport`s now need `service_date`. Nothing has been deployed, so there's no migration.
 - `stop_report_from_live_status(raw, schedule, start_date, now)` already fills it in.
 - Key observation history by run too (StationState SK e.g. `TRAIN#<no>#<service_date>`).
@@ -61,9 +61,9 @@ This is a **simulation-tested prototype**. It has never seen a real NTES respons
 ### How the pieces fit
 
 ```
-OFFLINE (a teammate's machine; Hugging Face is blocked from where this was built)
+OFFLINE (training environment with dataset access)
   dataset parquet --ml/prepare.py--> examples --ml/train.py--> ml/artifacts/{delay_quantiles.json, metadata.json}
-                                                  ml/evaluate.py: ML vs persistence vs slope vs OUR ENGINE
+                                                  ml/evaluate.py: ML vs persistence vs slope vs THE MATHEMATICAL ENGINE ENGINE
 ONLINE (Lambda)
   NTES live_status "arrived at X" -> StopReport -> TrainHistory.stop_reports
   RiskEngine(predictor=QuantilePredictor("ml/artifacts")).leg1_projection(...)
@@ -91,7 +91,7 @@ ONLINE (Lambda)
 
 ### Findings while building it (each is fixed or guarded, and tested)
 
-1. **`remaining_stops` dropped from the schema.** The dataset counts every stop; Person 1's corridor timetable omits non-corridor stops. The same trip would have a different value live than in training. `remaining_sched_min` carries the same signal identically.
+1. **`remaining_stops` dropped from the schema.** The dataset counts every stop; the railway-data layer's corridor timetable omits non-corridor stops. The same trip would have a different value live than in training. `remaining_sched_min` carries the same signal identically.
 2. **Unseen months.** `month` is numeric, so a month absent from training (a split ending in December, testing in January) is silently routed to another season's branch. On synthetic data this collapsed 80% coverage to 50%. The model refuses unseen months (math fallback), and since v4.1 **training refuses to run unless all 12 months are in the training partition** (about 17+ months of source data).
 3. **pandas 3 timestamp units.** Timestamps are stored in microseconds, so `astype(int64) // 1e9` is 1,000× wrong. The conversion is now unit-independent, and a delay-consistency check catches this class of bug (it flagged 15,158 rows before the fix).
 4. **Conformal calibration.** The validation period sets a widening of Q10/Q90 (stored in metadata, applied at inference), so the 80% band is calibrated by data rather than assumed.
@@ -99,13 +99,13 @@ ONLINE (Lambda)
 
 ### Results so far (SYNTHETIC data, so these show the plumbing works, not how good the model is)
 
-On a synthetic year in the dataset's schema: after calibration the 80% coverage was 0.785. ML median error was 4.3 min, versus 32.4 for our engine and 32.2 for persistence. 8,270 rows from an unseen month were refused, and the gate recommended `hybrid`. **This says nothing about real trains.** The synthetic data has per-train drift that a two-point trend can't see. Only `ml/evaluate.py` on the real dataset can decide.
+On a synthetic year in the dataset's schema: after calibration the 80% coverage was 0.785. ML median error was 4.3 min, versus 32.4 for the risk engine's engine and 32.2 for persistence. 8,270 rows from an unseen month were refused, and the gate recommended `hybrid`. **This says nothing about real trains.** The synthetic data has per-train drift that a two-point trend can't see. Only `ml/evaluate.py` on the real dataset can decide.
 
 ### Rollout (decision gate)
 
 1. Train on the real newer config (≥ 12 months, including a winter): `python -m ml.prepare <parquets> --out ml/work/ex.parquet && python -m ml.train ml/work/ex.parquet --out ml/artifacts && python -m ml.evaluate ml/work/ex.parquet --artifacts ml/artifacts`
 2. Deploy with `mode="shadow"`: ML is recorded in `evaluation.prediction`, and alerts don't change.
-3. Switch to `mode="hybrid"` **only if** `evaluate.py` says so: ML beats **our engine** on pinball loss, *and* 80% coverage is within 0.75–0.85 on held-out (ideally winter) data.
+3. Switch to `mode="hybrid"` **only if** `evaluate.py` says so: ML beats **the risk engine's engine** on pinball loss, *and* 80% coverage is within 0.75–0.85 on held-out (ideally winter) data.
 4. Probabilities stay labelled experimental until `backend.calibration connections` has scored real outcomes.
 
 ### Bridge fixes from the v3.2 review
@@ -117,20 +117,20 @@ On a synthetic year in the dataset's schema: after calibration the 80% coverage 
 | Future `observed_at` | ≤ 120 s: clamped, with `FUTURE_OBSERVATION_CLAMPED`. Beyond that: rejected, with `FUTURE_OBSERVATION_TIME`. The core records clamps in the outcome detail. |
 | Exception dates on overnight runs | Pass `station_date` (the interchange's calendar date). A cancellation is confirmed only if the start-date **and** station-date readings agree; otherwise "unknown" + a note, and the live board decides. Same rule in `ntes_parse`. |
 | Station verification | `transfer.verify_station(profile, walk_matrix, method, measured_by, measured_on, n_walks)` is the **only** path to `verified`, and it records provenance. Estimates are refused. A `verified` flag without provenance is dropped when merging tiers, and a station-level estimate is never labelled "measured". |
-| Integration test | Person 1's `DelayReading` → bridge → history → risk → SAFE → AT_RISK transition with a RISK_ESCALATION alert. |
-| Not fixable in the bridge | If Person 1's parser has already turned "01:25" into `delay_min=1` *and* there are no exp/sched times, the information is lost. **Person 1 must use the shared parser.** |
+| Integration test | the railway-data layer's `DelayReading` → bridge → history → risk → SAFE → AT_RISK transition with a RISK_ESCALATION alert. |
+| Not fixable in the bridge | If the railway-data layer's parser has already turned "01:25" into `delay_min=1` *and* there are no exp/sched times, the information is lost. **the railway-data layer must use the shared parser.** |
 
-### What each teammate changes
+### Integration responsibilities
 
-**Person 1 (data/NTES)**
-- Use `ntes_parse.parse_station_board` / `parse_delay_text` instead of his `_parse_delay_int` (fixes "00:05" → 0 and "01:25" → 1).
+**Railway data and NTES**
+- Use `ntes_parse.parse_station_board` / `parse_delay_text` instead of the data layer's `_parse_delay_int` (fixes "00:05" → 0 and "01:25" → 1).
 - Return `StationBoard` (`ok=False` on failure) instead of `[]`.
 - Provide `StopReport`s via `ntes_parse.stop_report_from_live_status(client.live_status(no, date), schedule, start_date, now)`. Only "arrived at" messages count.
 - Provide each leg-1 `TrainSchedule` (`bridge.schedule_from_train_meta`) to the poller.
-- Rename his `FallbackOption` → `FallbackCandidate`, and stop importing his types from our `models.py`.
+- Rename the data layer's `FallbackOption` → `FallbackCandidate`, and stop importing the data layer's types from the risk engine's `models.py`.
 - Run `scripts/capture_ntes_samples.py` for the seven cases.
 
-**Person 3 (AWS/ML ops)**
+**Infrastructure and ML operations**
 - Download the newer config and run prepare/train/evaluate (≥ 12 months), with pinned `requirements-ml.txt`.
 - Upload `ml/artifacts/` to S3 with its `model_version`.
 - Lambda **container image** with xgboost. Construct `QuantilePredictor` once at module level, and pass `RiskEngine(cfg, stations, predictor=...)`.
@@ -140,7 +140,7 @@ On a synthetic year in the dataset's schema: after calibration the 80% coverage 
 - Pass `leg1_schedule=` to `evaluate_tick`.
 - Implement the outbox store (unchanged from v3.2).
 
-**Person 4 (UI)**
+**Frontend integration**
 - Show `evaluation.prediction.used` as the forecast source ("historical-pattern model" vs "live-trend model").
 - Show the median ETA and the 80% range (`leg1.p10/p50/p90`). Never call Q90 a guaranteed or latest arrival.
 - Keep the experimental label.
@@ -148,11 +148,11 @@ On a synthetic year in the dataset's schema: after calibration the 80% coverage 
 
 **Everyone:** the mathematical engine stays the default and the fallback. The model is only switched on after the gate.
 
-## v3.2: integration with Person 1 (our contracts unchanged)
+## v3.2: timetable and provider integration
 
-Our `models.py`, `StationBoard`/`TrainObservation`, engine and state machine are **unchanged**. Person 1's code plugs in through **one explicit boundary**, `backend/adapters/person1_bridge.py`. It's duck-typed, so it accepts his dataclasses or dicts and never imports his modules. Everything is tested on **his real data files** (`tests/fixtures/person1/`, copied unchanged).
+The risk engine's `models.py`, `StationBoard`/`TrainObservation`, engine and state machine are **unchanged**. the railway-data layer's code plugs in through **one explicit boundary**, [the timetable bridge](../backend/adapters/person1_bridge.py). It's duck-typed, so it accepts the data layer's dataclasses or dicts and never imports the data layer's modules. Everything is tested on **the imported corridor data files** ([imported timetable fixtures](../tests/fixtures/person1/), copied unchanged).
 
-| His output | Bridge function | Our input |
+| Provider output | Bridge function | Engine input |
 |---|---|---|
 | `list[DelayReading]` (ISO strings) | `board_from_delay_readings(readings, station, call_succeeded=None)` | `StationBoard` + `TrainObservation` (epoch s) |
 | `FallbackOption` (`dep_at_src`, `train_type`, ...) | `fallbacks_from_candidates(cands)` | `FallbackOption` candidates → `rank_alternatives` |
@@ -160,37 +160,37 @@ Our `models.py`, `StationBoard`/`TrainObservation`, engine and state machine are
 | `TrainMeta` (absolute minutes) | `schedule_from_train_meta(meta)` | `TrainSchedule` → `resolve_connection` |
 | `StationTier` (typical/worst minutes) | `registry_with_tiers(default_registry(), tiers)` | `StationProfile` (station-level transfer estimate) |
 
-Verified on his data:
-- All 20 corridor trains convert with **exact** stop times (checked minute by minute against his absolute minutes).
-- His weekday patterns are respected.
-- Real connections resolve on his corridor.
-- His station tiers drive the transfer estimate when platforms are unknown: typical → median, worst ≈ 95th percentile, minimum → floor.
-- An end-to-end test runs his timetable and reading formats through our engine.
+Verified on the data layer's data:
+- All 20 corridor trains convert with **exact** stop times (checked minute by minute against the data layer's absolute minutes).
+- The data layer's weekday patterns are respected.
+- Real connections resolve on the data layer's corridor.
+- The data layer's station tiers drive the transfer estimate when platforms are unknown: typical → median, worst ≈ 95th percentile, minimum → floor.
+- An end-to-end test runs the data layer's timetable and reading formats through the risk engine's engine.
 
-Also new on our side, with no structural change:
-- train-type aliases (his `SF`, `VB`, `SHATABDI` map to our codes, so reserved-only detection works)
+Also new on the risk engine, with no structural change:
+- train-type aliases (the data layer's `SF`, `VB`, `SHATABDI` map to the risk engine's codes, so reserved-only detection works)
 - `TrainSchedule.weekdays`
 - Unnao (ON) added to the corridor
-- `NTESClientBoardProvider`: a live provider on the `ntes-client` transport, using our shared parser
+- `NTESClientBoardProvider`: a live provider on the `ntes-client` transport, using the risk engine's shared parser
 - outbox: a thread-safe reference store, real-thread claim races (exactly one winner, 25 trials × 8 threads), and a strongly-consistent `items_for_trip` requirement (query the base table with `ConsistentRead=True`, never a GSI)
 
-### Findings in Person 1's code (please fix on his side; evidence is reproducible)
+### Railway-data compatibility findings
 
 | # | Finding | Evidence | Suggested fix |
 |---|---|---|---|
-| 1 | **Delay parser misreads NTES's `HH:MM`** | His `_parse_delay_int`: `"00:05"` → 0, `"01:25"` → 1, `"57:18"` → 57 (junk accepted). Every delay under an hour becomes "on time". | Use our shared `ntes_parse.parse_delay_text` (also handles "On Time" and junk > 12 h). |
+| 1 | **Delay parser misreads NTES's `HH:MM`** | The data layer's `_parse_delay_int`: `"00:05"` → 0, `"01:25"` → 1, `"57:18"` → 57 (junk accepted). Every delay under an hour becomes "on time". | Use the risk engine's shared `ntes_parse.parse_delay_text` (also handles "On Time" and junk > 12 h). |
 | 2 | **Board times dated with the fetch date** | A train due 00:30 seen at 23:50 is dated 24 h early. | Pick the day nearest the fetch time (as `ntes_parse.parse_board_time` does). The bridge repairs it meanwhile (`DATE_REPAIRED` warning). |
-| 3 | **`[]` for both "failed" and "empty"** | `get_station_board` returns `[]` on robots block, HTTP error, bad JSON and an empty board. | Return our `StationBoard(ok=False/True)`. Until then the bridge treats `[]` as a failed poll. |
-| 4 | **Live endpoint and schema unverified** | It calls `mntes/q?opt=StationBoard` and expects `trains`/`train_no`/`delay_min`. RailPull and `ntes-client` (both known to work) use `crisns/AppServAnd` → `TrainsAtStation`/`TrainNumber`/`DelayArr`. | Use `ntes-client.station_live()` + our parser (`NTESClientBoardProvider`). Keep his rate limit, retries and caching around it. |
-| 5 | **No cancellation flags, one delay for arrival and departure** | `DelayReading` has neither. | Board cancellations come through our parser; until then the bridge marks cancel flags as unknown (`NO_CANCELLATION_INFO`). |
-| 6 | **Name collision** | His `types.py` tries to import `FallbackOption` etc. from our `models.py`. Ours has a different `FallbackOption`, so if the import ever partly succeeds, his code breaks. | Import his timetable types only from his own module. Rename his to `FallbackCandidate`. Convert through the bridge. |
-| 7 | **Replay factory** | `factory.get_provider("replay")` expects a `ReplayDelayProvider` with his interface. | For `DATA_MODE=replay`, use our `ReplayProvider` (it returns `StationBoard`). |
-| 8 | **Transfer estimates disagree** | His NDLS typical is 25 min; our formula with known platforms gives ~10–12. Both are unverified estimates. | Measure the demo stations. Until then we use his station estimate for unknown platforms, and his minimum as a floor. |
+| 3 | **`[]` for both "failed" and "empty"** | `get_station_board` returns `[]` on robots block, HTTP error, bad JSON and an empty board. | Return the risk engine's `StationBoard(ok=False/True)`. Until then the bridge treats `[]` as a failed poll. |
+| 4 | **Live endpoint and schema unverified** | It calls `mntes/q?opt=StationBoard` and expects `trains`/`train_no`/`delay_min`. RailPull and `ntes-client` (both known to work) use `crisns/AppServAnd` → `TrainsAtStation`/`TrainNumber`/`DelayArr`. | Use `ntes-client.station_live()` + the risk engine's parser (`NTESClientBoardProvider`). Keep the data layer's rate limit, retries and caching around it. |
+| 5 | **No cancellation flags, one delay for arrival and departure** | `DelayReading` has neither. | Board cancellations come through the risk engine's parser; until then the bridge marks cancel flags as unknown (`NO_CANCELLATION_INFO`). |
+| 6 | **Name collision** | The data layer's `types.py` tries to import `FallbackOption` etc. from the risk engine's `models.py`. The risk engine has a different `FallbackOption`, so if the import ever partly succeeds, the data layer's code breaks. | Import the data layer's timetable types only from the timetable type module. Rename the data layer's to `FallbackCandidate`. Convert through the bridge. |
+| 7 | **Replay factory** | `factory.get_provider("replay")` expects a `ReplayDelayProvider` with the data layer's interface. | For `DATA_MODE=replay`, use the risk engine's `ReplayProvider` (it returns `StationBoard`). |
+| 8 | **Transfer estimates disagree** | The data layer's NDLS typical is 25 min; the risk engine's formula with known platforms gives ~10–12. Both are unverified estimates. | Measure the demo stations. Until then we use the data layer's station estimate for unknown platforms, and the data layer's minimum as a floor. |
 | 9 | **Access policy** | A robots.txt check and a rate limit are not permission. | Confirm the hackathon allows live NTES access; keep replay as the demo path. |
 
-Keep as is: his timetable repo and service, the fallback finder's run-date, overnight and exception filtering, the corridor seed and tiers, and the nightly/weekly jobs.
+Keep as is: the data layer's timetable repo and service, the fallback finder's run-date, overnight and exception filtering, the corridor seed and tiers, and the nightly/weekly jobs.
 
-**Wording, until Person 1 captures real responses:** the parser is *prepared for NTES integration, not verified against live NTES*. P(miss) stays labelled experimental in the UI (passing tests ≠ calibrated: a predicted 70% isn't yet shown to mean 70% of real misses).
+**Wording, until the railway-data layer captures real responses:** the parser is *prepared for NTES integration, not verified against live NTES*. P(miss) stays labelled experimental in the UI (passing tests ≠ calibrated: a predicted 70% isn't yet shown to mean 70% of real misses).
 
 ## v3.1: input robustness (no new models, on purpose)
 
@@ -207,7 +207,7 @@ The next gains come from data quality and empirical validation, not more predict
 | Outbox | An executable contract: an `OutboxStore` protocol with compare-and-set, `enqueue`, `claim_atomic`, `notify_decision` (wires in `retraction_still_needed`) and a reference `run_worker_once`. `tests/test_outbox_contract.py` proves: only one of two racing workers claims; only one wins an expired-lease re-claim; delivery is at-least-once with the same key; failures go to retry, then dead letter; an undelivered cancel is never "corrected". |
 | Tests | Full suite ~10 s (was ~40 s, and timed out on a slower machine). Fuzz uses 200 samples by default; `FOG_SLOW=1` runs production size. Calibration replays only each run's time window (a real performance fix for days of logs). |
 
-**Still not verified** (needs Person 1's real captures; don't mark as verified until then):
+**Still not verified** (needs the railway-data layer's real captures; don't mark as verified until then):
 - the platform field name
 - the exact arrival/departure status fields
 - what the general `Cancel` flag covers
@@ -225,7 +225,7 @@ The next gains come from data quality and empirical validation, not more predict
 | Explanations | `TickResult.headline` combines risk **and** data confidence (e.g. "Connection currently looks safe, but live updates are old"). New reasons: delay change ("Its delay grew by 12 min in the last 30 min"), retimed train, diversion note, station notes. `evaluation.timeline` gives the epochs for a connection-timeline chart. |
 | Alert delivery | `core/outbox.py`: transactional outbox. Commit the state and alert together, send afterwards, with lease, retry/back-off, dead letter, supersede and expiry. An undelivered "may be cancelled" and its retraction cancel each other out. |
 | Idempotency | `trip_fingerprint()` gives a deterministic trip id (creating the same trip twice is harmless). Two Lambdas on the same tick produce identical decisions; the `alert_seq` conditional write lets only one win. |
-| Tests | `tests/test_edge_matrix.py` maps all 53 checklist items to a test, or names the teammate who owns them. |
+| Tests | `tests/test_edge_matrix.py` maps all 53 checklist items to a test, or identifies the remaining integration dependency. |
 
 ## What's new in v2
 
@@ -310,7 +310,7 @@ Other rules:
 
 **Everyone.** `backend/core/models.py` is the contract. Times are UTC epoch **seconds**, delays are **minutes**, and positive delay means late.
 
-**Person 1 (data, NTES, finder).**
+**Railway data, NTES and fallback search.**
 - Parse boards with `parse_station_board(client.station_live(code, 4), code, fetched_at)`. Print one real response and fix `PLATFORM_KEYS`; the platform field name is unverified.
 - Exceptions: call `client.exceptions(no)`. On `NTESError`, pass `error_message=str(e)` to `parse_exceptions`. "No Exceptional Details" means no exceptions, not a failure.
 - **Verify that NTES `ExceptionDate` is the train's start date**, using one cancelled train.
@@ -318,7 +318,7 @@ Other rules:
 - FallbackFinder must return `FallbackOption`s with **`type_code`** and **`sched_arr_dest`** (needed for ranking). Filter run dates, parcel trains (PEXP), and leg 1 and leg 2 themselves.
 - Station profiles: measure walking times at ALJN, CNB and LKO, fill `walk_matrix` and set `verified: true`.
 
-**Person 3 (Lambdas, DynamoDB).**
+**Lambda and DynamoDB integration.**
 
 ```python
 from backend.core.observations import ingest, apply_exception_check, LEG1, LEG2
@@ -358,7 +358,7 @@ res = evaluate_tick(ENGINE, MACHINE, trip, h1, h2, state, now, options=options, 
 - DynamoDB: use `to_dynamo()` / `from_dynamo()`, because floats are rejected.
 - `/demo/tick`: `ReplayProvider` (`to_state()` / `from_state()`), with knobs `drop_pings`, `add_delay` and `set_platform`.
 
-**Person 4 (UI).** Show `TickResult.to_dict()` (see `data/mock/*.json`).
+**Frontend integration.** Show `TickResult.to_dict()` (see `data/mock/*.json`).
 - **Top line:** `headline`.
 - **Badge:** `state.status`, plus a STALE chip if `evaluation.data_trust == "STALE"`.
 - **"Unconfirmed" banner** for `CANCEL_REPORTED`.
@@ -382,4 +382,4 @@ res = evaluate_tick(ENGINE, MACHINE, trip, h1, h2, state, now, options=options, 
   - **Delay forecasts** can be calibrated from logged boards alone, with no passengers needed: `python -m backend.calibration delays boards.jsonl --fit`. Aim for 80% coverage ≈ 0.80 and a flat PIT histogram, then paste `config_snippet` into the config.
   - **The final P(miss)** also depends on real transfer times, so it needs real outcomes: `python -m backend.calibration connections outcomes.jsonl` (Brier skill > 0, reliability bins on the diagonal).
   - Only then set `calibration.status = "CALIBRATED"`.
-- **Scenarios** use placeholder train numbers (99xxx) on real corridor stations. Swap in real schedules from Person 1.
+- **Scenarios** use placeholder train numbers (99xxx) on real corridor stations. Swap in real schedules from the railway-data layer.

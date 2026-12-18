@@ -1,66 +1,97 @@
 # Fog Mode
 
-Fog Mode helps passengers taking two Indian Railways services detect a connection at risk before the interchange and find a later service. It combines a cached timetable, live running information, a probabilistic risk engine, and a notification pipeline. The project is being developed in four independent tracks.
+Fog Mode is a railway connection-risk and recovery system for passengers changing trains in India. It combines timetable information, running-status observations and probabilistic delay estimates to identify connections that may be missed and rank alternative services.
 
-## Current implementation
+The core mathematical engine works without machine learning. An optional XGBoost quantile predictor supports offline experimentation with historical delay data.
 
-This repository contains Person 1's original data and fallback source files and Person 3's backend and infrastructure. Python bytecode from the original ZIP is deliberately excluded; it is generated locally and was compiled for a different Python runtime. Person 2's risk engine and replay scenarios, Person 4's frontend, and the optional ML predictor are **not** included. No live prediction, AWS deployment, or reliable live NTES integration is claimed yet.
+## Current capabilities
 
-| Track | Scope | Status in this repository |
+| Component | Implementation | Status |
 | --- | --- | --- |
-| Data and fallback | NTES provider, timetable cache, seed data, fallback ranking | Imported from original archive; live verification pending |
-| Risk and replay | Probability, state machine, replay | Integration interface only |
-| AWS backend | DynamoDB, REST API, poller, SNS, Terraform | Implemented; offline unit tests run |
-| Frontend | React/Vite trip dashboard | Not included |
-| Optional ML | Historical delay projection and uncertainty | Not included |
+| Railway data | Timetable cache, NTES transport, route lookup and fallback search | Live response validation pending |
+| Risk engine | Delay distributions, transfer uncertainty and missed-connection probability | Replay prototype |
+| Alert logic | Hysteresis, cancellation confirmation, recovery ranking and outbox contract | Domain logic present |
+| AWS backend | Trip API, DynamoDB repositories, scheduled polling and SNS | Cloud-to-engine adapter integration pending |
+| Machine learning | Historical data preparation, quantile training, evaluation and inference | No trained artifacts or real-world validation |
+| Infrastructure | Terraform, Lambda packaging and LocalStack | Deployment not verified |
+| Web client | React/Vite dashboard | Not included yet |
 
 ## Architecture
 
 ```mermaid
-flowchart LR
-    UI[React client / signed CLI] --> GW[HTTP API Gateway]
-    GW --> API[Trip API Lambda]
-    API --> D[(DynamoDB)]
-    EB[EventBridge every 5 min] --> P[Poller Lambda]
-    P --> D
-    P --> N[NTES or Replay provider]
-    P --> R[Risk adapter: Person 2]
-    R --> F[Fallback finder]
-    P --> S[SNS email and HTTPS]
+flowchart TD
+    A[Railway data / timetable] --> B[Provider and cache]
+    C[Replay scenarios] --> D[Observation history]
+    B -. integration .-> D
+    D --> E[Mathematical predictor]
+    D --> M[Optional quantile predictor]
+    E --> R[Connection risk]
+    M -. optional .-> R
+    R --> S[Alert state machine]
+    S --> F[Recovery ranking]
+    S --> O[Alert outbox contract]
+    API[Trip API Lambda] --> DB[(DynamoDB)]
+    EB[EventBridge] --> W[Poller Lambda]
+    W --> DB
+    W -. adapter pending .-> R
+    W --> SNS[SNS]
 ```
 
-The API validates both services, resolves the interchange, derives origin service dates, computes absolute IST timestamps, and stores the trip in a sparse active-trip index. The worker queries that index (no Trips table scan), groups imminent trips by interchange, and persists only newer observations. Far-away trips use targeted status polling at most every 30 minutes. An evaluated risk payload is written conditionally before notification. Missing risk code causes no fabricated alerts.
+Missing observations are not treated as zero delay. Train-run identity, freshness and uncertainty are represented explicitly. Internal timestamps use UTC epoch seconds; delay and transfer durations are expressed in minutes.
 
-## Layout
+## Repository layout
 
 ```text
-backend/core/        Person 1 timetable, shared-type adapter, fallback search
-backend/providers/   NTES provider and provider factory
-backend/jobs/        Person 1 refresh utilities
-backend/db/          DynamoDB repositories and Decimal conversion
-backend/handlers/    Trip API, validation, poller, SNS, integration boundaries
-scripts/             Seed data, demonstrations, Lambda packaging
-infra/               Terraform only (no SAM template)
-data/                Small curated offline timetable and station tiers
-tests/               Backend unit tests
-compose.yaml         LocalStack development environment
-docs/                API and integration contracts
+backend/
+  core/           Domain models, risk, transfer, state and timetable logic
+  providers/      NTES, board parsing and replay
+  timetable/      Schedule and timetable abstractions
+  adapters/       Data-contract bridge
+  predictors/     Shared features and quantile inference
+  calibration/    Delay and connection evaluation
+  db/             DynamoDB repositories
+  handlers/       Trip API, polling and notifications
+  jobs/           Timetable refresh and exception jobs
+  cli.py          Offline replay CLI
+ml/               Data preparation, training and evaluation
+data/             Corridor seed, scenarios and generated demo ticks
+infra/            Terraform resources
+scripts/          Seeding, packaging and demonstrations
+tests/            Domain, provider, backend and ML tests
+docs/             Architecture and integration reference
+compose.yaml      LocalStack configuration
 ```
 
-## Local tests
+## Getting started
 
-Use Python 3.12, Docker (for packaging and LocalStack), Terraform >= 1.5 and an AWS CLI configured for the appropriate environment.
+From the repository root, using Python 3.12 for the backend:
 
 ```bash
 python3.12 -m venv .venv
 source .venv/bin/activate
-pip install -r requirements.txt pytest
+python -m pip install -r requirements.txt -r requirements-dev.txt
+python -m backend.cli all
+python -m backend.cli run data/scenarios/demo_story.json --reasons
 python -m pytest -q
 python -m scripts.seed_dynamodb --dry-run
 ```
 
-The unit tests use mocked tables and providers, not live railway or AWS calls. See [backend guide](backend/README.md), [API contract](docs/api.md), [integration contract](docs/integration.md), and [Terraform and LocalStack guide](infra/README.md).
+Replay runs on synthetic scenarios without AWS or live railway calls. The combined repository must still pass integration tests; the presence of source code does not establish live service readiness.
 
-## Deployment safety
+For optional training, use a separate environment compatible with the pinned packages in [ML requirements](ml/requirements.txt). Follow the [ML guide](ml/README.md).
 
-Infrastructure defaults to poller disabled and IAM-authenticated trip routes. Only `/health` is public. Keep the project private and use a dedicated demo account. The current API assumes a trusted team/demo principal; per-user access and authorization are not implemented. Do not expose production passenger data through it. Do not store AWS credentials, Terraform state, or private contact information in Git. SNS recipients must confirm subscriptions, and a shared topic broadcasts all alerts to its subscribers.
+## Documentation
+
+- [Backend guide](backend/README.md)
+- [Architecture](docs/architecture.md)
+- [HTTP API contract](docs/api.md)
+- [Integration boundaries](docs/integration.md)
+- [Risk engine reference](docs/risk_engine.md)
+- [ML pipeline](docs/ml_pipeline.md)
+- [Terraform and LocalStack](infra/README.md)
+
+## Deployment and limitations
+
+The infrastructure defaults to a disabled poller and IAM-authenticated trip routes. Only the health endpoint is public. Per-user authorization and verified live railway integration remain outstanding. The risk estimates are experimental until calibrated on real delay and connection outcomes. Sample station walking times and generated replay observations are not measured field data.
+
+Keep credentials, Terraform state, real passenger identifiers and raw sensitive logs outside Git. Review Terraform plans and confirm SNS subscriptions before enabling the poller.
