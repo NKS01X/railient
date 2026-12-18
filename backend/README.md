@@ -13,7 +13,7 @@ The backend separates the dependency-light risk engine from railway data access,
 
 The timetable repository and seed script use `TRAIN#<no>/META`, `STATION#<code>/TIER`, and `SRC#DST/<time>#<train>` plus route metadata/locks. Keep that existing key layout; do not seed a second incompatible PairIndex. `SEARCH#<query>/RESULTS` is added by the backend. Station observation keys are `STN#<code>/TRN#<train>#<origin_date>` to prevent a previous day's delayed service from contaminating a new trip. Far-out observations use `TRN#<train>/RUN#<origin_date>`.
 
-Train creation currently uses stored the railway-data layer metadata or the curated JSON fallback. On-demand full-train schedule ingestion and strict run-date parsing for unknown trains still need the verified NTES response adapter; unknown services are rejected rather than guessed. Seed the DynamoDB timetable before testing fallback search. the railway-data layer's route service provides lazy pair lookups. The current provider reports one delay value, not distinct arrival and departure delays; the integration passes the actual raw observation and does not manufacture either value.
+Train creation currently uses stored the railway-data layer metadata or the curated JSON fallback. On-demand full-train schedule ingestion and strict run-date parsing for unknown trains still need the verified NTES response adapter; unknown services are rejected rather than guessed. Seed the DynamoDB timetable before testing fallback search. The railway-data layer's route service provides lazy pair lookups. The current provider reports one delay value, not distinct arrival and departure delays; the integration passes the actual raw observation and does not manufacture either value.
 
 ## Polling and alerts
 
