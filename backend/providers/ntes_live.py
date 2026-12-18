@@ -157,17 +157,9 @@ def _combine_hhmm(service_date_str: str, hhmm: str | None) -> str | None:
 
 
 def _parse_delay_int(raw: Any) -> int | None:
-    if raw is None:
-        return None
-    if isinstance(raw, int):
-        return raw
-    text = str(raw).strip().lower()
-    if not text or text in ("-", "--", "n/a", "unknown"):
-        return None
-    if text in ("on time", "rt", "right time", "0"):
-        return 0
-    m = re.search(r"(-?\d+)\s*(?:min|m)?", text)
-    return int(m.group(1)) if m else None
+    from backend.providers.ntes_parse import parse_delay_text
+    delay, _ = parse_delay_text(raw)
+    return int(delay) if delay is not None else None
 
 
 def _try_default_ntes_client() -> Any | None:

@@ -12,7 +12,7 @@ The HTTP API validates two-leg trips and stores them in DynamoDB. EventBridge in
 
 ## Integration boundary
 
-The current cloud risk adapter expects a JSON-compatible evaluate_trip entry point. The imported domain engine provides a typed engine and replay runner, so a mapping between persisted trip/observation data and domain types is still required. Provider interfaces also differ: live delay readings and station boards must be translated without inventing freshness or cancellation status. The alert outbox contract is present but not yet wired into a durable cloud transaction.
+The [risk adapter](../backend/handlers/risk_adapter.py) maps each stored journey and its observation history to a domain tick. State and alert intents are committed together. Replay uses its own simulated clock, separate per-user state and no delivery queue.
 
 ## Deployment
 

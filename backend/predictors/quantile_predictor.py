@@ -76,6 +76,10 @@ def _major(v: str) -> str:
     return str(v).split(".")[0]
 
 
+# XGBoost 3.4.1 save_raw(raw_format="ubj") of the reviewed, bundled booster.
+SEASONAL_UBJ_SHA = "c6c4959ddcb4fcf3657050b89d722e1737f0231e96b2bf79b2fc170560ee8ec7"
+
+
 class QuantilePredictor:
     """allow_synthetic / allow_evaluation_only are for TESTS and ml/evaluate.py.
     Production loading (load_predictor defaults) accepts only models trained on
@@ -84,11 +88,13 @@ class QuantilePredictor:
       EVALUATION_ONLY   - trained without all 12 months (--evaluation-only)"""
     name = "xgboost-quantile"
 
-    def __init__(self, artifact_dir: str, allow_synthetic: bool = False, allow_evaluation_only: bool = False):
+    def __init__(self, artifact_dir: str, allow_synthetic: bool = False,
+                 allow_evaluation_only: bool = False, *, seasonal: bool = False):
         p = Path(artifact_dir)
         model_file = p / "delay_quantiles.json"
         try:
-            self.meta = json.loads((p / "metadata.json").read_text())
+            raw_meta = (p / "metadata.json").read_bytes()
+            self.meta = json.loads(raw_meta)
         except (OSError, ValueError) as e:
             raise PredictorUnavailable("NO_MODEL", f"metadata.json: {e}")
         validate_metadata(self.meta)
@@ -96,9 +102,19 @@ class QuantilePredictor:
         if kind != "real" and not allow_synthetic:
             raise PredictorUnavailable("SYNTHETIC_MODEL", f"model was trained on {kind} data; "
                                        f"not loadable for live decisions")
+        if seasonal:
+            # Permit exactly the reviewed model and encoding. Its existing month check uses target IST.
+            expected = "af4419ceca585989bb728f8f904aada72f2bac6b8ab8e1fae8bfe848296a27cf"
+            if hashlib.sha256(raw_meta.replace(b"\r\n", b"\n")).hexdigest() != expected:
+                raise PredictorUnavailable("SCHEMA_MISMATCH", "unrecognized seasonal artifact")
+            allow_evaluation_only = True
         if not allow_evaluation_only and (self.meta["evaluation_only"] or len(self.meta["months_seen"]) != 12):
             raise PredictorUnavailable("EVALUATION_ONLY", "offline artifact or incomplete month coverage")
-        if not model_file.is_file():
+        expected_sha = self.meta.get("model_sha256")
+        if seasonal and (p / "seasonal.ubj.xz").is_file():
+            model_file = p / "seasonal.ubj.xz"
+            expected_sha = SEASONAL_UBJ_SHA
+        elif not model_file.is_file():
             model_file = p / "delay_quantiles.json.xz"
         if not model_file.is_file():
             raise PredictorUnavailable("NO_MODEL", f"{model_file.name} missing or empty")
@@ -121,7 +137,7 @@ class QuantilePredictor:
                         payload.extend(chunk)
             else:
                 payload = bytearray(model_file.read_bytes())
-            if not payload or hashlib.sha256(payload).hexdigest() != self.meta.get("model_sha256"):
+            if not payload or hashlib.sha256(payload).hexdigest() != expected_sha:
                 raise ValueError("empty model or SHA-256 mismatch")
             self.model.load_model(payload)
             objective = json.loads(self.model.save_config())["learner"]["objective"]

@@ -14,4 +14,4 @@ Use chronological held-out data, with journey identities kept intact. Compare pi
 
 ## Operational constraints
 
-Training runs offline. The bundled evaluation model covers October through December and is excluded from live decisions. Model rollout requires a reviewed evaluation report, compatible feature metadata, reliable fallback behavior, and separate measurement of inference package size, memory and cold start. See the [ML guide](../ml/README.md) for commands.
+Training runs offline. The bundled evaluation model covers October through December and requires explicit seasonal opt-in for inference. Model rollout requires a reviewed evaluation report, compatible feature metadata, reliable fallback behavior, and separate measurement of inference package size, memory and cold start. See the [ML guide](../ml/README.md) for commands.

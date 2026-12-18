@@ -96,14 +96,26 @@ class NTESRouteSource:
         src_u = src.strip().upper()
         dst_u = dst.strip().upper()
         raw = client.trains_between(src_u, dst_u)
-        rows = raw.get("trains", raw) if isinstance(raw, dict) else raw
+        rows = raw.get("Trains", raw.get("trains", raw)) if isinstance(raw, dict) else raw
         if not isinstance(rows, list):
-            return []
+            raise ValueError("unexpected NTES route response")
 
         departures: list[PairDeparture] = []
         for item in rows:
             if not isinstance(item, dict):
                 continue
+            if "TrainNumber" in item:
+                from backend.providers.ntes_schedule import parse_days_of_run
+                if item.get("FromStation", src_u) != src_u or item.get("toStation", dst_u) != dst_u:
+                    continue
+                days = parse_days_of_run(item.get("DayOfRun"))
+                if not days:
+                    continue
+                item = dict(
+                    item, train_no=item["TrainNumber"], name=item.get("TrainName"),
+                    train_type=item.get("TrainType"), dep=item.get("DepTimeFrom"),
+                    arr=item.get("ArrTimeTo"), runs_on=days,
+                )
             train_no = str(item.get("train_no") or item.get("trainNo") or "").strip()
             name = str(item.get("name") or item.get("trainName") or "").strip()
             train_type = str(item.get("train_type") or item.get("trainType") or "EXP").upper()
@@ -111,7 +123,10 @@ class NTESRouteSource:
             arr_min = _parse_hhmm_minutes(item.get("arr") or item.get("arrival"))
             if not train_no or dep_min is None or arr_min is None:
                 continue
-            if arr_min <= dep_min:
+            duration = _parse_hhmm_minutes(item.get("TravelTime"))
+            if duration and duration > 0:
+                arr_min = dep_min + duration
+            elif arr_min <= dep_min:
                 arr_min += 1440
             runs_on = item.get("runs_on")
             if not isinstance(runs_on, (list, tuple)) or len(runs_on) != 7:
