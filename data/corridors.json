@@ -1,0 +1,19 @@
+{
+  "metadata": {
+    "description": "Pre-computed hot corridors refreshed weekly (base timetable) and nightly (7-day effective timetable with NTES exceptions).",
+    "primary_corridor": "NDLS-ALJN-CNB-ON-LKO-BSB"
+  },
+  "corridors": [
+    {"src": "NDLS", "dst": "ALJN", "label": "New Delhi -> Aligarh Jn"},
+    {"src": "NDLS", "dst": "CNB", "label": "New Delhi -> Kanpur Central"},
+    {"src": "NDLS", "dst": "LKO", "label": "New Delhi -> Lucknow NR"},
+    {"src": "NDLS", "dst": "BSB", "label": "New Delhi -> Varanasi Jn"},
+    {"src": "ALJN", "dst": "CNB", "label": "Aligarh Jn -> Kanpur Central"},
+    {"src": "ALJN", "dst": "LKO", "label": "Aligarh Jn -> Lucknow NR"},
+    {"src": "CNB", "dst": "ON", "label": "Kanpur Central -> Unnao Jn"},
+    {"src": "CNB", "dst": "LKO", "label": "Kanpur Central -> Lucknow NR"},
+    {"src": "CNB", "dst": "BSB", "label": "Kanpur Central -> Varanasi Jn"},
+    {"src": "ON", "dst": "LKO", "label": "Unnao Jn -> Lucknow NR"},
+    {"src": "LKO", "dst": "BSB", "label": "Lucknow NR -> Varanasi Jn"}
+  ]
+}

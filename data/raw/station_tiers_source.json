@@ -1,0 +1,80 @@
+{
+  "metadata": {
+    "corridor": "NDLS-ALJN-CNB-ON-LKO-BSB",
+    "description": "Platform-change transfer buffers for Delhi-Kanpur-Lucknow-Varanasi fog corridor.",
+    "tier_definitions": {
+      "A": "Major terminal or high-volume multi-platform junction (>8 platforms, long foot-overbridges/concourses, heavy winter fog re-platforming).",
+      "B": "Medium junction (5-8 platforms, 1-2 foot-overbridges, moderate transfer distance).",
+      "C": "Small wayside interchange (2-4 platforms, short foot-overbridge, quick cross-platform transfer)."
+    },
+    "methodology": "Estimated from Indian Railways station layouts (platform count, FOB length, and typical fog-season last-minute platform-change overhead). All timing values are explicitly marked source='estimate' because official IR transfer-time datasets do not exist."
+  },
+  "stations": [
+    {
+      "station_code": "NDLS",
+      "name": "New Delhi",
+      "tier": "A",
+      "min_transfer_min": 15,
+      "typical_transfer_min": 25,
+      "worst_case_transfer_min": 40,
+      "same_platform_possible": false,
+      "source": "estimate",
+      "notes": "16 platforms across Ajmeri Gate and Paharganj concourses; terminating/originating turnaround platforms rarely match connecting departures."
+    },
+    {
+      "station_code": "ALJN",
+      "name": "Aligarh Junction",
+      "tier": "B",
+      "min_transfer_min": 8,
+      "typical_transfer_min": 14,
+      "worst_case_transfer_min": 22,
+      "same_platform_possible": true,
+      "source": "estimate",
+      "notes": "7 platforms connected by 2 foot-overbridges; mainline UP/DN platforms occasionally allow same-platform transfers."
+    },
+    {
+      "station_code": "CNB",
+      "name": "Kanpur Central",
+      "tier": "A",
+      "min_transfer_min": 15,
+      "typical_transfer_min": 25,
+      "worst_case_transfer_min": 40,
+      "same_platform_possible": true,
+      "source": "estimate",
+      "notes": "10+ busy mainline platforms with long central foot-overbridges and frequent fog-time platform reassignments."
+    },
+    {
+      "station_code": "ON",
+      "name": "Unnao Junction",
+      "tier": "C",
+      "min_transfer_min": 5,
+      "typical_transfer_min": 9,
+      "worst_case_transfer_min": 15,
+      "same_platform_possible": true,
+      "source": "estimate",
+      "notes": "Small 3-platform junction between CNB and LKO; short walk across single foot-overbridge."
+    },
+    {
+      "station_code": "LKO",
+      "name": "Lucknow Charbagh NR",
+      "tier": "A",
+      "min_transfer_min": 12,
+      "typical_transfer_min": 22,
+      "worst_case_transfer_min": 35,
+      "same_platform_possible": true,
+      "source": "estimate",
+      "notes": "9 platforms with wide heritage concourse; note transfers to adjacent Lucknow Jn (LJN) require exiting the station and are not modeled as same-station."
+    },
+    {
+      "station_code": "BSB",
+      "name": "Varanasi Junction",
+      "tier": "A",
+      "min_transfer_min": 12,
+      "typical_transfer_min": 20,
+      "worst_case_transfer_min": 35,
+      "same_platform_possible": true,
+      "source": "estimate",
+      "notes": "9+ platforms with heavy passenger density and two main foot-overbridges."
+    }
+  ]
+}
