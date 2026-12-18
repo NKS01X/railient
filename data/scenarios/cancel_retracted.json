@@ -1,0 +1,310 @@
+{
+ "name": "cancel_retracted",
+ "title": "Cancel flag 40 min before departure: urgent 'unconfirmed' warning, then the train shows up -> one correction",
+ "expect": {
+  "final_status": "CONNECTED",
+  "kinds_exact": [
+   "CANCEL_REPORTED",
+   "CANCEL_RETRACTED"
+  ]
+ },
+ "base_time_ist": "2026-12-20T05:00",
+ "tick_min": 5,
+ "duration_min": 220,
+ "trip": {
+  "trip_id": "demo-retract",
+  "interchange": "ALJN",
+  "leg1_train": "99113",
+  "leg1_sched_arr_min": 130,
+  "leg2_train": "99114",
+  "leg2_sched_dep_min": 175,
+  "leg1_platform": "2",
+  "leg2_platform": "5",
+  "mobility": "solo"
+ },
+ "events": [
+  {
+   "t": 0,
+   "train": "leg1",
+   "delay": 5,
+   "platform": "2"
+  },
+  {
+   "t": 5,
+   "train": "leg1",
+   "delay": 5,
+   "platform": "2"
+  },
+  {
+   "t": 10,
+   "train": "leg1",
+   "delay": 5,
+   "platform": "2"
+  },
+  {
+   "t": 15,
+   "train": "leg1",
+   "delay": 5,
+   "platform": "2"
+  },
+  {
+   "t": 20,
+   "train": "leg1",
+   "delay": 5,
+   "platform": "2"
+  },
+  {
+   "t": 25,
+   "train": "leg1",
+   "delay": 5,
+   "platform": "2"
+  },
+  {
+   "t": 30,
+   "train": "leg1",
+   "delay": 5,
+   "platform": "2"
+  },
+  {
+   "t": 35,
+   "train": "leg1",
+   "delay": 5,
+   "platform": "2"
+  },
+  {
+   "t": 40,
+   "train": "leg1",
+   "delay": 5,
+   "platform": "2"
+  },
+  {
+   "t": 45,
+   "train": "leg1",
+   "delay": 5,
+   "platform": "2"
+  },
+  {
+   "t": 50,
+   "train": "leg1",
+   "delay": 5,
+   "platform": "2"
+  },
+  {
+   "t": 55,
+   "train": "leg1",
+   "delay": 5,
+   "platform": "2"
+  },
+  {
+   "t": 60,
+   "train": "leg1",
+   "delay": 5,
+   "platform": "2"
+  },
+  {
+   "t": 65,
+   "train": "leg1",
+   "delay": 5,
+   "platform": "2"
+  },
+  {
+   "t": 70,
+   "train": "leg1",
+   "delay": 5,
+   "platform": "2"
+  },
+  {
+   "t": 75,
+   "train": "leg1",
+   "delay": 5,
+   "platform": "2"
+  },
+  {
+   "t": 80,
+   "train": "leg1",
+   "delay": 5,
+   "platform": "2"
+  },
+  {
+   "t": 85,
+   "train": "leg1",
+   "delay": 5,
+   "platform": "2"
+  },
+  {
+   "t": 90,
+   "train": "leg1",
+   "delay": 5,
+   "platform": "2"
+  },
+  {
+   "t": 95,
+   "train": "leg1",
+   "delay": 5,
+   "platform": "2"
+  },
+  {
+   "t": 100,
+   "train": "leg1",
+   "delay": 5,
+   "platform": "2"
+  },
+  {
+   "t": 105,
+   "train": "leg1",
+   "delay": 5,
+   "platform": "2"
+  },
+  {
+   "t": 110,
+   "train": "leg1",
+   "delay": 5,
+   "platform": "2"
+  },
+  {
+   "t": 115,
+   "train": "leg1",
+   "delay": 5,
+   "platform": "2"
+  },
+  {
+   "t": 120,
+   "train": "leg1",
+   "delay": 5,
+   "platform": "2"
+  },
+  {
+   "t": 125,
+   "train": "leg1",
+   "delay": 5,
+   "platform": "2"
+  },
+  {
+   "t": 130,
+   "train": "leg1",
+   "delay": 5,
+   "platform": "2"
+  },
+  {
+   "t": 133,
+   "train": "leg1",
+   "arrived": true,
+   "delay": 5,
+   "platform": "2"
+  },
+  {
+   "t": 100,
+   "train": "leg2",
+   "delay": 0,
+   "platform": "5"
+  },
+  {
+   "t": 105,
+   "train": "leg2",
+   "delay": 0,
+   "platform": "5"
+  },
+  {
+   "t": 110,
+   "train": "leg2",
+   "delay": 0,
+   "platform": "5"
+  },
+  {
+   "t": 115,
+   "train": "leg2",
+   "delay": 0,
+   "platform": "5"
+  },
+  {
+   "t": 120,
+   "train": "leg2",
+   "delay": 0,
+   "platform": "5"
+  },
+  {
+   "t": 125,
+   "train": "leg2",
+   "delay": 0,
+   "platform": "5"
+  },
+  {
+   "t": 130,
+   "train": "leg2",
+   "delay": 0,
+   "platform": "5"
+  },
+  {
+   "t": 135,
+   "train": "leg2",
+   "cancelled": true
+  },
+  {
+   "t": 140,
+   "train": "leg2",
+   "delay": 0,
+   "platform": "5"
+  },
+  {
+   "t": 145,
+   "train": "leg2",
+   "delay": 0,
+   "platform": "5"
+  },
+  {
+   "t": 150,
+   "train": "leg2",
+   "delay": 0,
+   "platform": "5"
+  },
+  {
+   "t": 155,
+   "train": "leg2",
+   "delay": 0,
+   "platform": "5"
+  },
+  {
+   "t": 160,
+   "train": "leg2",
+   "delay": 0,
+   "platform": "5"
+  },
+  {
+   "t": 165,
+   "train": "leg2",
+   "delay": 0,
+   "platform": "5"
+  },
+  {
+   "t": 170,
+   "train": "leg2",
+   "delay": 0,
+   "platform": "5"
+  },
+  {
+   "t": 175,
+   "train": "leg2",
+   "departed": true,
+   "delay": 0,
+   "platform": "5"
+  }
+ ],
+ "fallbacks": [
+  {
+   "train_no": "99241",
+   "train_name": "Demo Aligarh Exp",
+   "type_code": "EXP",
+   "type_label": "Express",
+   "dep_min": 205,
+   "arr_dest_min": 330
+  },
+  {
+   "train_no": "99243",
+   "train_name": "Demo Rajdhani",
+   "type_code": "RAJ",
+   "type_label": "Rajdhani",
+   "dep_min": 195,
+   "arr_dest_min": 300
+  }
+ ]
+}
