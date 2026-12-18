@@ -1,0 +1,53 @@
+{
+ "kind": "station_live",
+ "synthetic": true,
+ "_note": "SYNTHETIC, built from the field names RailPull's poller reads. Replace with real captures.",
+ "args": {
+  "station_code": "CNB",
+  "hours": 4
+ },
+ "fetched_at": 1797737400,
+ "response": {
+  "TrainsAtStation": [
+   {
+    "TrainNumber": "12301",
+    "STA": "10:00 20-Dec",
+    "STD": "10:05 20-Dec",
+    "DelayArr": "00:25",
+    "DelayDep": "00:25",
+    "Cancel": false,
+    "ArrCancelFlag": false,
+    "DepCancelFlag": false
+   },
+   {
+    "TrainNumber": "12302",
+    "STA": "11:00 20-Dec",
+    "STD": "11:10 20-Dec",
+    "DelayArr": "",
+    "DelayDep": "",
+    "Cancel": true
+   },
+   {
+    "TrainNumber": "12303",
+    "STA": "23:50 19-Dec",
+    "STD": "23:55 19-Dec",
+    "DelayArr": "57:18",
+    "DelayDep": "57:18"
+   }
+  ]
+ },
+ "expected": {
+  "12301": {
+   "delay_arr_min": 25,
+   "cancelled": false,
+   "has_arrived": null
+  },
+  "12302": {
+   "delay_arr_min": null,
+   "cancelled": true
+  },
+  "12303": {
+   "delay_arr_min": null
+  }
+ }
+}

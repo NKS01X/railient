@@ -1,0 +1,24 @@
+{
+ "kind": "live_status",
+ "synthetic": true,
+ "_note": "SYNTHETIC, from ntes-client README example. Replace with real captures.",
+ "args": {
+  "train_no": "12301",
+  "start_date": "20-Dec-2026",
+  "station_code": "CNB"
+ },
+ "fetched_at": 1797737400,
+ "response": {
+  "TrainNo": "12301",
+  "CurrentStation": "CNB",
+  "LastUpdate": "Train has departed from KANPUR CENTRAL",
+  "DelayDep": "On Time",
+  "Platform": "4"
+ },
+ "expected": {
+  "has_arrived": true,
+  "has_departed": true,
+  "delay_dep_min": 0,
+  "platform": "4"
+ }
+}
