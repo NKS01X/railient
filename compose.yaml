@@ -1,0 +1,14 @@
+services:
+  localstack:
+    image: localstack/localstack:4.0
+    ports:
+      - "127.0.0.1:4566:4566"
+    environment:
+      SERVICES: dynamodb,sns,lambda,apigateway,events,iam,logs,sts
+      AWS_DEFAULT_REGION: ap-south-1
+      PERSISTENCE: "1"
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
+      - localstack-data:/var/lib/localstack
+volumes:
+  localstack-data:
