@@ -29,7 +29,7 @@ from .models import (CancelState, DataTrust, FallbackOption, Mobility, Reason, R
 from .observations import cancel_state
 from .propagation import LegProjection, project_leg1, project_leg2
 from .stats import LogNormal, phi, phi_inv, quantile
-from .timeutil import fmt_ist, fmt_pct
+from .timeutil import fmt_ist
 from .transfer import StationRegistry, TransferModel
 
 
@@ -103,6 +103,10 @@ class RiskEngine:
         if not trip.travel_date:
             raise PredictorUnavailable("NO_SERVICE_DATE", "trip has no leg-1 start date to identify its run")
         reps = reports_for_run(h, trip.travel_date)      # ONLY this run: never mix daily/overlapping runs
+        if reps:
+            reps = [r for r in reps if r.actual_arr <= now + 120 and r.reported_at <= now + 120]
+            if not reps:
+                raise PredictorUnavailable("FUTURE_REPORT", "no upstream report available at evaluation time")
         if not reps:
             other = bool(h is not None and h.stop_reports)
             raise PredictorUnavailable("OTHER_RUN_ONLY" if other else "NO_STOP_REPORT",

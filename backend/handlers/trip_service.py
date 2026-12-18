@@ -62,7 +62,7 @@ def build_trip(timetables, body):
     else:
         try:
             second = resolve_leg(timetables, leg2, arrival_day)
-            if second['dep'] < first['arr']:
+            if second['dep'] <= first['arr']:
                 second = resolve_leg(timetables, leg2, arrival_day + timedelta(days=1))
         except InvalidTrip as exc:
             # Next-day run is only an inference when no date was supplied.
@@ -72,7 +72,7 @@ def build_trip(timetables, body):
                 raise exc
     if first['dst'] != second['src'] or first['number'] == second['number']:
         raise InvalidTrip('legs must connect at one interchange on different trains')
-    if not 0 <= second['dep'] - first['arr'] <= 86400:
+    if not 0 < second['dep'] - first['arr'] <= 86400:
         raise InvalidTrip('connection must depart within 24 hours of scheduled arrival')
     return dict(leg1_no=first['number'], leg2_no=second['number'],
         leg1_src_code=first['src'], interchange_code=first['dst'], leg2_dest_code=second['dst'],
