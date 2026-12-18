@@ -50,7 +50,7 @@ python -m scripts.seed_dynamodb --region ap-south-1 \
   --timetable-table fog-mode-timetable --station-state-table fog-mode-station-state
 ```
 
-Check `/health`, then send IAM-signed requests to trip endpoints. The API is not a public user-facing service yet. SNS `alert_email` and `webhook_url` are optional; confirm subscriptions and verify messages before enabling poller (`enable_poller=true`). Use `data_mode=replay` and `enable_demo_tick=true` only once Person 2's replay module exists. Use the same Terraform state to destroy demo resources when no longer needed (`terraform destroy` after reviewing the plan). State files may contain sensitive metadata and must not be committed.
+Check `/health`, then send IAM-signed requests to trip endpoints. The API is not a public user-facing service yet. SNS `alert_email` and `webhook_url` are optional; confirm subscriptions and verify messages before enabling poller (`enable_poller=true`). Use `data_mode=replay` and `enable_demo_tick=true` only after the replay factory and HTTP controls have been integrated. Use the same Terraform state to destroy demo resources when no longer needed (`terraform destroy` after reviewing the plan). State files may contain sensitive metadata and must not be committed.
 
 ## Verification status
 

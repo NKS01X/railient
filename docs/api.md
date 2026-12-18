@@ -23,8 +23,8 @@ Example request (seed fixture, not a verified live schedule):
 }
 ```
 
-`date` is the first boarding date in Asia/Kolkata. `leg2.date` is optional; if omitted the API tries the interchange arrival date, then the following day when necessary. The connection must depart no earlier than scheduled first arrival and within 24 hours. Origin dates are computed from the zero-based day offsets in Person 1's seed. The API verifies route stop order, passenger train type and available run flags.
+`date` is the first boarding date in Asia/Kolkata. `leg2.date` is optional; if omitted the API tries the interchange arrival date, then the following day when necessary. The connection must depart no earlier than scheduled first arrival and within 24 hours. Origin dates are computed from the zero-based day offsets in the railway-data layer's seed. The API verifies route stop order, passenger train type and available run flags.
 
 The stored trip exposes `id`, `leg1_no`, `leg2_no`, `interchange_code`, `leg1_start_date`, `leg2_start_date`, `sched_arr_1_epoch`, `sched_dep_2_epoch`, `leg2_sched_arr_epoch`, `transfer_pref`, `alert_state`, `alert_seq`, `last_risk_payload`, and `alert_history`. Epochs are UTC seconds derived from IST times. Until evaluation is available, `last_risk_payload` is null: initial `SAFE` is a state machine default, not verified safety. UI must show pending evaluation, not 0% risk.
 
-Replay actions: `advance`, `drop_pings`, `change_platform`, `delay_leg2`, `cancel_leg2`, `reset`. Their parameter details will be locked with Person 2. Raw search response normalization and frontend hydration remain integration items.
+Replay actions: `advance`, `drop_pings`, `change_platform`, `delay_leg2`, `cancel_leg2`, `reset`. Their parameter details will be locked with the risk engine. Raw search response normalization and frontend hydration remain integration items.
