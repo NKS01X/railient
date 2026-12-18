@@ -23,7 +23,7 @@ from ml.prepare import make_examples
 from ml.train import train
 
 
-@pytest.fixture(scope="module")
+@pytest.fixture(scope="session")
 def artifacts(tmp_path_factory):
     d = tmp_path_factory.mktemp("ml")
     # ~18 months so that all 12 calendar months fall in the 70 % TRAINING partition
@@ -31,6 +31,8 @@ def artifacts(tmp_path_factory):
     ex, stats = make_examples(raw, k_targets=2)
     assert stats["dropped_inconsistent_delay"] == 0 and stats["examples"] > 1000
     ex.to_parquet(d / "ex.parquet", index=False)
+    from ml import provenance as pv
+    pv.write(d / "ex.parquet", pv.synthetic(n_trains=3, n_days=560, seed=3))
     meta = train(str(d / "ex.parquet"), str(d / "art"), rounds=40, early=10, max_depth=4)
     return d / "art", meta, ex
 
@@ -52,7 +54,7 @@ def test_training_writes_versioned_metadata(artifacts):
 
 def test_predictor_loads_and_refuses_unsafe_inputs(artifacts, tmp_path):
     art, meta, ex = artifacts
-    p = QuantilePredictor(str(art))
+    p = QuantilePredictor(str(art), allow_synthetic=True)
     month = meta["months_seen"][0]
     row = ex[ex["month"] == month].iloc[0][FEATURES].to_dict()
     out = p.predict(row)
@@ -60,14 +62,23 @@ def test_predictor_loads_and_refuses_unsafe_inputs(artifacts, tmp_path):
     with pytest.raises(PredictorUnavailable) as e:
         p.predict({**row, "current_station": "PNBE"})
     assert e.value.reason == "UNSEEN_CATEGORY"
+    for key in ("train_number", "current_station", "target_station", "category",
+                "month", "hour", "weekday", "current_delay_min", "remaining_sched_min"):
+        with pytest.raises(PredictorUnavailable, match="MISSING_INPUT"):
+            p.predict({k: v for k, v in row.items() if k != key})
+    with pytest.raises(PredictorUnavailable, match="MISSING_INPUT"):
+        p.predict({**row, "current_delay_min": float("nan")})
     assert meta["months_seen"] == list(range(1, 13))          # enforced at training time
     fewer = tmp_path / "fewer"                                 # simulate a model lacking month 1
     shutil.copytree(art, fewer)
     md = json.loads((fewer / "metadata.json").read_text())
     md["months_seen"] = [m for m in md["months_seen"] if m != 1]
     (fewer / "metadata.json").write_text(json.dumps(md))
+    # A missing month blocks live loading even if the evaluation flag was cleared.
+    assert load_predictor(str(fewer), allow_synthetic=True)[1].startswith("EVALUATION_ONLY")
+    offline = QuantilePredictor(str(fewer), allow_synthetic=True, allow_evaluation_only=True)
     with pytest.raises(PredictorUnavailable) as e:
-        QuantilePredictor(str(fewer)).predict({**row, "month": 1})
+        offline.predict({**row, "month": 1})
     assert e.value.reason == "OUT_OF_RANGE"
     bad = tmp_path / "bad"
     shutil.copytree(art, bad)
@@ -75,7 +86,7 @@ def test_predictor_loads_and_refuses_unsafe_inputs(artifacts, tmp_path):
     md["feature_schema_version"] = "fog-fq-0"
     (bad / "metadata.json").write_text(json.dumps(md))
     with pytest.raises(PredictorUnavailable) as e:
-        QuantilePredictor(str(bad))
+        QuantilePredictor(str(bad), allow_synthetic=True)
     assert e.value.reason == "SCHEMA_MISMATCH"
 
 
@@ -102,7 +113,7 @@ def test_engine_hybrid_with_real_model(artifacts):
               leg1_sched_arr=tgt_sched, leg2_sched_dep=tgt_sched + 40 * 60, leg1_platform="1", leg2_platform="2")
     cfg = EngineConfig()
     cfg.prediction.mode = "hybrid"
-    ev = RiskEngine(cfg, predictor=QuantilePredictor(str(art))).evaluate(tr, h, None, cur_act + 120,
+    ev = RiskEngine(cfg, predictor=QuantilePredictor(str(art), allow_synthetic=True)).evaluate(tr, h, None, cur_act + 120,
                                                                           leg1_schedule=sched)
     assert ev.prediction["used"] == "ml", ev.prediction
     assert ev.prediction["model_version"] == meta["model_version"] and 0 <= ev.p_miss <= 1
@@ -122,8 +133,9 @@ def test_training_refuses_partition_missing_months():
     import tempfile
     with tempfile.TemporaryDirectory() as d:
         ex.to_parquet(f"{d}/ex.parquet", index=False)
+        from ml import provenance as pv
         with pytest.raises(ValueError, match="lacks calendar months"):
-            train(f"{d}/ex.parquet", f"{d}/art", rounds=5)
+            train(f"{d}/ex.parquet", f"{d}/art", rounds=5, provenance=pv.synthetic())
 
 
 def test_split_purges_overlapping_runs_on_both_boundaries():
@@ -149,6 +161,9 @@ def test_negative_conformal_score_never_narrows(artifacts):
 
 
 @pytest.mark.parametrize("edit,reason", [
+    (lambda m: m.pop("evaluation_only"), "NO_MODEL"),
+    (lambda m: m.update(model_sha256="0" * 64), "NO_MODEL"),
+    (lambda m: m.update(target="total_delay"), "SCHEMA_MISMATCH"),
     (lambda m: m.pop("conformal_widen_min"), "NO_MODEL"),
     (lambda m: m.update(conformal_widen_min=-1.0), "NO_MODEL"),
     (lambda m: m.update(conformal_widen_min=float("nan")), "NO_MODEL"),
@@ -166,7 +181,7 @@ def test_malformed_artifacts_fail_safely(artifacts, tmp_path, edit, reason):
     md = json.loads((bad / "metadata.json").read_text())
     edit(md)
     (bad / "metadata.json").write_text(json.dumps(md))
-    pred, why = load_predictor(str(bad))
+    pred, why = load_predictor(str(bad), allow_synthetic=True)
     assert pred is None and why.startswith(reason)
 
 
@@ -182,7 +197,7 @@ def test_missing_or_corrupt_model_file_falls_back(artifacts, tmp_path, damage):
         f.write_text("")
     else:
         f.write_text("{not a model")
-    pred, why = load_predictor(str(bad))
+    pred, why = load_predictor(str(bad), allow_synthetic=True)
     assert pred is None and why.startswith("NO_MODEL")
     # ...and the engine keeps working on the mathematical projection
     cfg = EngineConfig()

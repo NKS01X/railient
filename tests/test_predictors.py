@@ -332,3 +332,40 @@ def test_run_history_is_bounded_per_run():
             s = ist_epoch(day, hhmm)
             h, _ = ingest_stop_report(h, StopReport(stn, s, s + 300, 5.0, s + 360, service_date=day))
     assert sorted({r.service_date for r in h.stop_reports}) == ["2026-12-19", "2026-12-20", "2026-12-21"]
+
+
+def test_bundled_model_is_offline_only():
+    from pathlib import Path
+    from backend.predictors.runtime import engine_from_env
+
+    path = Path(__file__).resolve().parents[1] / "ml" / "artifacts_eval"
+    tr, h = _trip(), _hist_with_report()
+    baseline = _engine("mathematical").evaluate(tr, h, None, NOW, leg1_schedule=SCHED)
+    for mode in ("shadow", "hybrid"):
+        engine, status = engine_from_env(environ={"FOG_PREDICTION_MODE": mode, "FOG_MODEL_DIR": str(path)})
+        assert engine.predictor is None and status.startswith("EVALUATION_ONLY")
+        ev = engine.evaluate(tr, h, None, NOW, leg1_schedule=SCHED)
+        assert ev.prediction["used"] == "mathematical"
+        assert ev.prediction["fallback_reason"] == "NO_MODEL"
+        assert ev.p_miss == baseline.p_miss
+
+
+def test_bundled_quantiles_and_input_guards():
+    from pathlib import Path
+    from backend.predictors.quantile_predictor import QuantilePredictor
+
+    pytest.importorskip("xgboost")
+    path = Path(__file__).resolve().parents[1] / "ml" / "artifacts_eval"
+    predictor = QuantilePredictor(str(path), allow_evaluation_only=True)
+    tr, report = _trip(), _report()
+    features = make_features(tr.leg1_train, SCHED.type_code, report.station_code, report.sched_arr,
+                             report.actual_arr, report.arrival_delay_min, tr.interchange, tr.leg1_sched_arr)
+    out = predictor.predict(features)
+    assert out.model_version == "fq-20261218-292e46d846ce"
+    assert all(math.isfinite(q) for q in (out.q10, out.q50, out.q90))
+    assert out.q10 <= out.q50 <= out.q90
+    assert (out.q10, out.q50, out.q90) == pytest.approx((-27.241, -1.026, 30.740), abs=0.001)
+    with pytest.raises(PredictorUnavailable, match="OUT_OF_RANGE"):
+        predictor.predict({**features, "month": 1})
+    with pytest.raises(PredictorUnavailable, match="MISSING_INPUT"):
+        predictor.predict({**features, "remaining_sched_min": None})

@@ -42,18 +42,18 @@ def math_quantiles(row, cfg):
     return [p.q(a) - row["current_delay_min"] for a in ALPHAS]
 
 
-def evaluate(examples: str, artifacts: str, limit: int = 20000):
+def evaluate(examples: str, artifacts: str, limit: int = 20000, out: str = None):
     import numpy as np
     import pandas as pd
     from backend.predictors.interface import PredictorUnavailable
     from backend.predictors.quantile_predictor import QuantilePredictor
     from ml.train import baselines, metrics
-    meta = json.load(open(f"{artifacts}/metadata.json"))
+    from ml import provenance as pv
+    pred = QuantilePredictor(artifacts, allow_synthetic=True, allow_evaluation_only=True)
+    meta = pred.meta
     df = pd.read_parquet(examples)
     df["run_date"] = pd.to_datetime(df["run_date"]).dt.date.astype(str)
     te = df[df.run_date >= meta["split"]["test_start"]].head(limit).copy()
-    # reconstruct the anchor (current report's actual time) from features: target sched - remaining + delay
-    pred = QuantilePredictor(artifacts)
     cfg = EngineConfig()
     ml_q, m_q, ys, refused, used = [], [], [], {}, []
     for _, r in te.iterrows():
@@ -68,6 +68,20 @@ def evaluate(examples: str, artifacts: str, limit: int = 20000):
         ml_q.append([o.q10, o.q50, o.q90])
         m_q.append(math_quantiles(row, cfg))
         ys.append(row["target"])
+    if not ys:
+        rep = {"n": 0, "refused_by_model": refused, "n_test_rows": int(len(te)),
+               "recommendation": ("NO VALID EVALUATION: the model refused every test row ("
+                                  + ", ".join(f"{k}: {v}" for k, v in refused.items()) + "). With "
+                                  "OUT_OF_RANGE month, the test period's months were never in training: "
+                                  "more historical data is needed (all 12 months in the training partition).")}
+        rep.update(model_version=meta.get("model_version"), split=meta.get("split"),
+                   data_provenance_kind=(meta.get("data_provenance") or {}).get("kind"),
+                   evaluation_only=bool(meta.get("evaluation_only")), months_seen=meta.get("months_seen"))
+        path = out or f"{artifacts}/evaluation_report.json"
+        with open(path, "w", encoding="utf-8") as fh:
+            json.dump(rep, fh, indent=1, default=str)
+        rep["report_path"] = path
+        return rep
     y, ml_q, m_q = np.array(ys), np.array(ml_q), np.sort(np.array(m_q), axis=1)
     rep = {"ml": metrics(y, ml_q), "mathematical": metrics(y, m_q),
            "baselines": baselines(pd.DataFrame(used)) if used else {},
@@ -79,6 +93,26 @@ def evaluate(examples: str, artifacts: str, limit: int = 20000):
                              if better and calibrated else
                              "stay in shadow: " + ("not better than the mathematical engine" if not better
                                                    else "80% coverage outside 0.75-0.85"))
+    prov = meta.get("data_provenance") or {}
+    ex_sha = pv.sha256_file(examples)
+    rep.update(model_version=meta.get("model_version"), split=meta.get("split"),
+               data_provenance_kind=prov.get("kind"), data_source=prov.get("source"),
+               evaluation_only=bool(meta.get("evaluation_only")), months_missing=meta.get("months_missing"),
+               examples_sha256=ex_sha, examples_match_training=(ex_sha == meta.get("examples_sha256")),
+               test_period=(meta.get("training_period") or {}).get("test_period"))
+    if prov.get("kind") != "real":
+        rep["recommendation"] = pv.NOT_EVIDENCE.format(kind=prov.get("kind")) + " Do not switch modes on this."
+    elif meta.get("evaluation_only"):
+        rep["recommendation"] = (f"evaluation only (real data, months {meta.get('months_seen')}): "
+                                 f"not deployable. Was: {rep['recommendation']}")
+    if not rep["examples_match_training"]:
+        rep["recommendation"] = "Evaluation data differs from the training split. Do not switch modes."
+        rep["warning"] = ("examples file differs from the one the model was trained on: test rows may overlap "
+                          "training rows, so these metrics may be optimistic")
+    path = out or f"{artifacts}/evaluation_report.json"
+    with open(path, "w", encoding="utf-8") as fh:
+        json.dump(rep, fh, indent=1, default=str)
+    rep["report_path"] = path
     return rep
 
 
@@ -86,8 +120,9 @@ def main(argv=None):
     ap = argparse.ArgumentParser()
     ap.add_argument("examples")
     ap.add_argument("--artifacts", default="ml/artifacts")
+    ap.add_argument("--out", help="report path (default <artifacts>/evaluation_report.json)")
     a = ap.parse_args(argv)
-    print(json.dumps(evaluate(a.examples, a.artifacts), indent=1))
+    print(json.dumps(evaluate(a.examples, a.artifacts, out=a.out), indent=1, default=str))
 
 
 if __name__ == "__main__":
