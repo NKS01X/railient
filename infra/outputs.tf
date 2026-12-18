@@ -13,3 +13,6 @@ output "station_state_table" {
 output "sns_topic_arn" {
   value = aws_sns_topic.alerts.arn
 }
+output "region" {
+  value = var.region
+}

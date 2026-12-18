@@ -1,4 +1,12 @@
 locals {
+  seasonal = var.prediction_mode != "mathematical"
+  poller_environment = {
+    FOG_SEASONAL_ML      = tostring(local.seasonal)
+    FOG_MODEL_DIR        = "/opt/ml/artifacts_eval"
+    FOG_PREDICTION_MODE  = var.prediction_mode
+    OMP_NUM_THREADS      = "2"
+    OPENBLAS_NUM_THREADS = "1"
+  }
   environment = {
     TRIPS_TABLE         = aws_dynamodb_table.trips.name
     TIMETABLE_TABLE     = aws_dynamodb_table.timetable.name
@@ -20,6 +28,18 @@ resource "aws_cloudwatch_log_group" "lambda" {
   name              = "/aws/lambda/${var.project}-${each.key}"
   retention_in_days = 14
 }
+resource "aws_lambda_layer_version" "ml" {
+  for_each                 = local.seasonal ? toset(["scipy", "predictor"]) : toset([])
+  layer_name               = "${var.project}-${each.key}"
+  filename                 = "${path.module}/../build/${each.key}.zip"
+  source_code_hash         = filebase64sha256("${path.module}/../build/${each.key}.zip")
+  compatible_runtimes      = ["python3.12"]
+  compatible_architectures = ["x86_64"]
+  lifecycle {
+    create_before_destroy = true
+  }
+}
+
 resource "aws_lambda_function" "app" {
   for_each                       = local.handlers
   function_name                  = "${var.project}-${each.key}"
@@ -29,11 +49,12 @@ resource "aws_lambda_function" "app" {
   architectures                  = ["x86_64"]
   filename                       = var.lambda_zip
   source_code_hash               = filebase64sha256(var.lambda_zip)
-  memory_size                    = var.lambda_memory
+  memory_size                    = each.key == "poller" && local.seasonal ? max(4096, var.lambda_memory) : var.lambda_memory
+  layers                         = each.key == "poller" ? [for layer in aws_lambda_layer_version.ml : layer.arn] : []
   timeout                        = each.key == "poller" ? 180 : 28
-  reserved_concurrent_executions = each.key == "poller" ? 1 : -1
+  reserved_concurrent_executions = each.key == "poller" ? var.poller_reserved_concurrency : -1
   environment {
-    variables = local.environment
+    variables = merge(local.environment, each.key == "poller" ? local.poller_environment : {})
   }
   depends_on = [aws_iam_role_policy.data, aws_iam_role_policy_attachment.logs, aws_cloudwatch_log_group.lambda]
 }

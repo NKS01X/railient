@@ -1,7 +1,7 @@
 resource "aws_cloudwatch_event_rule" "poller" {
   name                = "${var.project}-poller"
   schedule_expression = "rate(5 minutes)"
-  state               = var.enable_poller ? "ENABLED" : "DISABLED"
+  state               = var.enable_poller && var.data_mode == "ntes" ? "ENABLED" : "DISABLED"
 }
 resource "aws_cloudwatch_event_target" "poller" {
   rule      = aws_cloudwatch_event_rule.poller.name

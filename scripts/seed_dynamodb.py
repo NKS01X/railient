@@ -128,28 +128,30 @@ def seed_tables(
     station_state_table_obj: Any,
     timetable_items: list[dict[str, Any]],
     station_state_items: list[dict[str, Any]],
+    *, missing_only: bool = False,
 ) -> tuple[int, int]:
     """Idempotently seed timetable items and initialize missing station state items."""
-    with timetable_table_obj.batch_writer(overwrite_by_pkeys=["PK", "SK"]) as batch:
-        for item in timetable_items:
-            batch.put_item(Item=item)
+    if missing_only:
+        inserted = insert_missing(timetable_table_obj, timetable_items)
+    else:
+        with timetable_table_obj.batch_writer(overwrite_by_pkeys=["PK", "SK"]) as batch:
+            for item in timetable_items:
+                batch.put_item(Item=item)
+        inserted = len(timetable_items)
+    return inserted, insert_missing(station_state_table_obj, station_state_items)
 
-    inserted_states = 0
-    for state in station_state_items:
+
+def insert_missing(table, items):
+    count = 0
+    for item in items:
         try:
-            station_state_table_obj.put_item(
-                Item=state,
-                ConditionExpression="attribute_not_exists(PK)",
-            )
-            inserted_states += 1
+            table.put_item(Item=item, ConditionExpression="attribute_not_exists(PK)")
+            count += 1
         except Exception as exc:
-            # Botocore ClientError ConditionalCheckFailedException means state already exists.
-            err_code = getattr(exc, "response", {}).get("Error", {}).get("Code")
-            if err_code == "ConditionalCheckFailedException":
-                LOGGER.debug("Station state %s already exists; preserving.", state["PK"])
-                continue
-            raise
-    return len(timetable_items), inserted_states
+            code = getattr(exc, "response", {}).get("Error", {}).get("Code")
+            if code != "ConditionalCheckFailedException":
+                raise
+    return count
 
 
 def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
@@ -208,6 +210,7 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
         action="store_true",
         help="Build and count items without contacting DynamoDB.",
     )
+    parser.add_argument("--missing-only", action="store_true", help="Preserve existing timetable records.")
     return parser.parse_args(argv)
 
 
@@ -286,7 +289,7 @@ def _execute_seed(
 
     tt_table = resource.Table(args.timetable_table)
     ss_table = resource.Table(args.station_state_table)
-    n_tt, n_ss = seed_tables(tt_table, ss_table, timetable_items, station_state_items)
+    n_tt, n_ss = seed_tables(tt_table, ss_table, timetable_items, station_state_items, missing_only=args.missing_only)
     LOGGER.info(
         "Seeded %d items into %s; initialized %d new station states in %s",
         n_tt,
