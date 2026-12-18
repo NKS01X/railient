@@ -1,0 +1,7 @@
+# Offline training + the optional predictor (versions this pipeline was tested with). NOT needed by the core engine.
+# Lambda: use a container image for xgboost (zip/layer size limits). huggingface_hub is only for downloading the dataset.
+xgboost==3.4.1
+pandas==3.0.5
+pyarrow==26.0.1
+numpy==2.5.3
+huggingface_hub
