@@ -1,0 +1,21 @@
+{
+  "_note": "Pre-loaded corridor. Trains touching >= 2 of these stations are crawled weekly; their exceptions are checked nightly; PAIR# items are precomputed only for these stations. Anything else is looked up on demand (read-through cache). PRYJ is a candidate: many Delhi-Varanasi trains run via Kanpur-Prayagraj rather than Lucknow - confirm with your demo trains before freezing. ON (Unnao Jn) added to match Person 1's corridor data.",
+  "name": "NDLS-ALJN-CNB-ON-LKO-BSB",
+  "stations": [
+    "NDLS",
+    "ALJN",
+    "CNB",
+    "ON",
+    "LKO",
+    "BSB"
+  ],
+  "candidate_stations": [
+    "PRYJ"
+  ],
+  "interchanges": [
+    "ALJN",
+    "CNB",
+    "LKO"
+  ],
+  "max_off_corridor_interchanges": 10
+}
