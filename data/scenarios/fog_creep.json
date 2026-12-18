@@ -1,0 +1,676 @@
+{
+ "name": "fog_creep",
+ "title": "Fog creep at CNB: leg 1 keeps losing time; alternatives ranked with their live status",
+ "expect": {
+  "final_status": "MISSED",
+  "max_alerts": 3,
+  "must_include": [
+   "RISK_ESCALATION",
+   "MISSED"
+  ],
+  "best_alt": "99211"
+ },
+ "base_time_ist": "2026-12-20T05:00",
+ "tick_min": 5,
+ "duration_min": 240,
+ "trip": {
+  "trip_id": "demo-fog-creep",
+  "interchange": "CNB",
+  "leg1_train": "99103",
+  "leg1_sched_arr_min": 150,
+  "leg2_train": "99104",
+  "leg2_sched_dep_min": 180,
+  "leg2_arr_dest_min": 360,
+  "leg2_originates_here": true,
+  "mobility": "luggage"
+ },
+ "events": [
+  {
+   "t": 0,
+   "train": "leg1",
+   "delay": 5
+  },
+  {
+   "t": 5,
+   "train": "leg1",
+   "delay": 6
+  },
+  {
+   "t": 10,
+   "train": "leg1",
+   "delay": 8
+  },
+  {
+   "t": 15,
+   "train": "leg1",
+   "delay": 10
+  },
+  {
+   "t": 20,
+   "train": "leg1",
+   "delay": 11
+  },
+  {
+   "t": 25,
+   "train": "leg1",
+   "delay": 12
+  },
+  {
+   "t": 30,
+   "train": "leg1",
+   "delay": 14
+  },
+  {
+   "t": 35,
+   "train": "leg1",
+   "delay": 16
+  },
+  {
+   "t": 40,
+   "train": "leg1",
+   "delay": 17
+  },
+  {
+   "t": 45,
+   "train": "leg1",
+   "delay": 18
+  },
+  {
+   "t": 50,
+   "train": "leg1",
+   "delay": 20
+  },
+  {
+   "t": 55,
+   "train": "leg1",
+   "delay": 22
+  },
+  {
+   "t": 60,
+   "train": "leg1",
+   "delay": 23
+  },
+  {
+   "t": 65,
+   "train": "leg1",
+   "delay": 24
+  },
+  {
+   "t": 70,
+   "train": "leg1",
+   "delay": 26
+  },
+  {
+   "t": 75,
+   "train": "leg1",
+   "delay": 28
+  },
+  {
+   "t": 80,
+   "train": "leg1",
+   "delay": 29
+  },
+  {
+   "t": 85,
+   "train": "leg1",
+   "delay": 30
+  },
+  {
+   "t": 90,
+   "train": "leg1",
+   "delay": 32
+  },
+  {
+   "t": 95,
+   "train": "leg1",
+   "delay": 34
+  },
+  {
+   "t": 100,
+   "train": "leg1",
+   "delay": 35
+  },
+  {
+   "t": 105,
+   "train": "leg1",
+   "delay": 36
+  },
+  {
+   "t": 110,
+   "train": "leg1",
+   "delay": 38
+  },
+  {
+   "t": 115,
+   "train": "leg1",
+   "delay": 40
+  },
+  {
+   "t": 120,
+   "train": "leg1",
+   "delay": 41
+  },
+  {
+   "t": 125,
+   "train": "leg1",
+   "delay": 42
+  },
+  {
+   "t": 130,
+   "train": "leg1",
+   "delay": 44
+  },
+  {
+   "t": 135,
+   "train": "leg1",
+   "delay": 46
+  },
+  {
+   "t": 140,
+   "train": "leg1",
+   "delay": 47
+  },
+  {
+   "t": 145,
+   "train": "leg1",
+   "delay": 48
+  },
+  {
+   "t": 150,
+   "train": "leg1",
+   "delay": 50
+  },
+  {
+   "t": 155,
+   "train": "leg1",
+   "delay": 52
+  },
+  {
+   "t": 160,
+   "train": "leg1",
+   "delay": 53
+  },
+  {
+   "t": 165,
+   "train": "leg1",
+   "delay": 54
+  },
+  {
+   "t": 170,
+   "train": "leg1",
+   "delay": 56
+  },
+  {
+   "t": 175,
+   "train": "leg1",
+   "delay": 58
+  },
+  {
+   "t": 180,
+   "train": "leg1",
+   "delay": 59
+  },
+  {
+   "t": 185,
+   "train": "leg1",
+   "delay": 60
+  },
+  {
+   "t": 190,
+   "train": "leg1",
+   "delay": 62
+  },
+  {
+   "t": 195,
+   "train": "leg1",
+   "delay": 64
+  },
+  {
+   "t": 200,
+   "train": "leg1",
+   "arrived": true,
+   "delay": 65
+  },
+  {
+   "t": 150,
+   "train": "leg2",
+   "delay": 0,
+   "platform": "2"
+  },
+  {
+   "t": 155,
+   "train": "leg2",
+   "delay": 0,
+   "platform": "2"
+  },
+  {
+   "t": 160,
+   "train": "leg2",
+   "delay": 0,
+   "platform": "2"
+  },
+  {
+   "t": 165,
+   "train": "leg2",
+   "delay": 0,
+   "platform": "2"
+  },
+  {
+   "t": 170,
+   "train": "leg2",
+   "delay": 0,
+   "platform": "2"
+  },
+  {
+   "t": 175,
+   "train": "leg2",
+   "delay": 0,
+   "platform": "2"
+  },
+  {
+   "t": 180,
+   "train": "leg2",
+   "departed": true,
+   "delay": 0,
+   "platform": "2"
+  },
+  {
+   "t": 0,
+   "train": "99211",
+   "delay": 0,
+   "platform": "3"
+  },
+  {
+   "t": 10,
+   "train": "99211",
+   "delay": 0,
+   "platform": "3"
+  },
+  {
+   "t": 20,
+   "train": "99211",
+   "delay": 0,
+   "platform": "3"
+  },
+  {
+   "t": 30,
+   "train": "99211",
+   "delay": 5,
+   "platform": "3"
+  },
+  {
+   "t": 40,
+   "train": "99211",
+   "delay": 5,
+   "platform": "3"
+  },
+  {
+   "t": 50,
+   "train": "99211",
+   "delay": 5,
+   "platform": "3"
+  },
+  {
+   "t": 60,
+   "train": "99211",
+   "delay": 5,
+   "platform": "3"
+  },
+  {
+   "t": 70,
+   "train": "99211",
+   "delay": 5,
+   "platform": "3"
+  },
+  {
+   "t": 80,
+   "train": "99211",
+   "delay": 15,
+   "platform": "3"
+  },
+  {
+   "t": 90,
+   "train": "99211",
+   "delay": 15,
+   "platform": "3"
+  },
+  {
+   "t": 100,
+   "train": "99211",
+   "delay": 15,
+   "platform": "3"
+  },
+  {
+   "t": 110,
+   "train": "99211",
+   "delay": 15,
+   "platform": "3"
+  },
+  {
+   "t": 120,
+   "train": "99211",
+   "delay": 15,
+   "platform": "3"
+  },
+  {
+   "t": 130,
+   "train": "99211",
+   "delay": 15,
+   "platform": "3"
+  },
+  {
+   "t": 140,
+   "train": "99211",
+   "delay": 15,
+   "platform": "3"
+  },
+  {
+   "t": 150,
+   "train": "99211",
+   "delay": 15,
+   "platform": "3"
+  },
+  {
+   "t": 160,
+   "train": "99211",
+   "delay": 15,
+   "platform": "3"
+  },
+  {
+   "t": 170,
+   "train": "99211",
+   "delay": 15,
+   "platform": "3"
+  },
+  {
+   "t": 180,
+   "train": "99211",
+   "delay": 15,
+   "platform": "3"
+  },
+  {
+   "t": 190,
+   "train": "99211",
+   "delay": 15,
+   "platform": "3"
+  },
+  {
+   "t": 200,
+   "train": "99211",
+   "delay": 15,
+   "platform": "3"
+  },
+  {
+   "t": 210,
+   "train": "99211",
+   "delay": 15,
+   "platform": "3"
+  },
+  {
+   "t": 0,
+   "train": "99221",
+   "delay": 0
+  },
+  {
+   "t": 10,
+   "train": "99221",
+   "delay": 0
+  },
+  {
+   "t": 20,
+   "train": "99221",
+   "delay": 0
+  },
+  {
+   "t": 30,
+   "train": "99221",
+   "delay": 0
+  },
+  {
+   "t": 40,
+   "train": "99221",
+   "delay": 0
+  },
+  {
+   "t": 50,
+   "train": "99221",
+   "delay": 0
+  },
+  {
+   "t": 60,
+   "train": "99221",
+   "delay": 0
+  },
+  {
+   "t": 70,
+   "train": "99221",
+   "delay": 0
+  },
+  {
+   "t": 80,
+   "train": "99221",
+   "delay": 0
+  },
+  {
+   "t": 90,
+   "train": "99221",
+   "delay": 0
+  },
+  {
+   "t": 100,
+   "train": "99221",
+   "delay": 0
+  },
+  {
+   "t": 110,
+   "train": "99221",
+   "delay": 0
+  },
+  {
+   "t": 120,
+   "train": "99221",
+   "delay": 0
+  },
+  {
+   "t": 130,
+   "train": "99221",
+   "delay": 0
+  },
+  {
+   "t": 140,
+   "train": "99221",
+   "delay": 0
+  },
+  {
+   "t": 150,
+   "train": "99221",
+   "delay": 0
+  },
+  {
+   "t": 160,
+   "train": "99221",
+   "delay": 0
+  },
+  {
+   "t": 170,
+   "train": "99221",
+   "delay": 0
+  },
+  {
+   "t": 180,
+   "train": "99221",
+   "delay": 0
+  },
+  {
+   "t": 190,
+   "train": "99221",
+   "delay": 0
+  },
+  {
+   "t": 200,
+   "train": "99221",
+   "delay": 0
+  },
+  {
+   "t": 60,
+   "train": "99215",
+   "delay": 0,
+   "platform": "6"
+  },
+  {
+   "t": 70,
+   "train": "99215",
+   "delay": 0,
+   "platform": "6"
+  },
+  {
+   "t": 80,
+   "train": "99215",
+   "delay": 0,
+   "platform": "6"
+  },
+  {
+   "t": 90,
+   "train": "99215",
+   "delay": 0,
+   "platform": "6"
+  },
+  {
+   "t": 100,
+   "train": "99215",
+   "delay": 0,
+   "platform": "6"
+  },
+  {
+   "t": 110,
+   "train": "99215",
+   "delay": 0,
+   "platform": "6"
+  },
+  {
+   "t": 120,
+   "train": "99215",
+   "delay": 0,
+   "platform": "6"
+  },
+  {
+   "t": 130,
+   "train": "99215",
+   "delay": 0,
+   "platform": "6"
+  },
+  {
+   "t": 140,
+   "train": "99215",
+   "delay": 0,
+   "platform": "6"
+  },
+  {
+   "t": 150,
+   "train": "99215",
+   "delay": 0,
+   "platform": "6"
+  },
+  {
+   "t": 160,
+   "train": "99215",
+   "delay": 0,
+   "platform": "6"
+  },
+  {
+   "t": 170,
+   "train": "99215",
+   "delay": 0,
+   "platform": "6"
+  },
+  {
+   "t": 180,
+   "train": "99215",
+   "delay": 0,
+   "platform": "6"
+  },
+  {
+   "t": 190,
+   "train": "99215",
+   "delay": 0,
+   "platform": "6"
+  },
+  {
+   "t": 200,
+   "train": "99215",
+   "delay": 0,
+   "platform": "6"
+  },
+  {
+   "t": 210,
+   "train": "99215",
+   "delay": 0,
+   "platform": "6"
+  },
+  {
+   "t": 220,
+   "train": "99215",
+   "delay": 0,
+   "platform": "6"
+  },
+  {
+   "t": 230,
+   "train": "99215",
+   "delay": 0,
+   "platform": "6"
+  }
+ ],
+ "fallbacks": [
+  {
+   "train_no": "99211",
+   "train_name": "Demo Intercity",
+   "type_code": "SUF",
+   "type_label": "Superfast",
+   "dep_min": 215,
+   "arr_dest_min": 395,
+   "platform": "3"
+  },
+  {
+   "train_no": "99213",
+   "train_name": "Demo Mail",
+   "type_code": "MEX",
+   "type_label": "Mail/Express",
+   "dep_min": 250,
+   "arr_dest_min": 460
+  },
+  {
+   "train_no": "99215",
+   "train_name": "Demo Vande Bharat",
+   "type_code": "VNDB",
+   "type_label": "Vande Bharat",
+   "dep_min": 235,
+   "arr_dest_min": 370,
+   "platform": "6"
+  },
+  {
+   "train_no": "99217",
+   "train_name": "Demo Express",
+   "type_code": "EXP",
+   "type_label": "Express",
+   "dep_min": 300,
+   "arr_dest_min": 520,
+   "cancelled": true
+  },
+  {
+   "train_no": "99219",
+   "train_name": "Demo Late Night Exp",
+   "type_code": "MEX",
+   "type_label": "Mail/Express",
+   "dep_min": 600,
+   "arr_dest_min": 790
+  },
+  {
+   "train_no": "99221",
+   "train_name": "Demo Passenger",
+   "type_code": "PAS",
+   "type_label": "Passenger",
+   "dep_min": 205,
+   "arr_dest_min": 520
+  }
+ ]
+}

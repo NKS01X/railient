@@ -1,0 +1,157 @@
+{
+ "name": "patchy_blackout",
+ "title": "Patchy blackout at LKO: 50 min with no update, then data returns and all is fine",
+ "expect": {
+  "final_status": "CONNECTED",
+  "max_alerts": 3,
+  "must_include_any": [
+   "STALE_DATA",
+   "RISK_ESCALATION"
+  ]
+ },
+ "base_time_ist": "2026-12-20T05:00",
+ "tick_min": 5,
+ "duration_min": 200,
+ "trip": {
+  "trip_id": "demo-blackout",
+  "interchange": "LKO",
+  "leg1_train": "99105",
+  "leg1_sched_arr_min": 120,
+  "leg2_train": "99106",
+  "leg2_sched_dep_min": 150,
+  "leg1_platform": "3",
+  "leg2_platform": "6",
+  "leg2_originates_here": true,
+  "mobility": "solo"
+ },
+ "events": [
+  {
+   "t": 0,
+   "train": "leg1",
+   "delay": 6,
+   "platform": "3"
+  },
+  {
+   "t": 5,
+   "train": "leg1",
+   "delay": 6,
+   "platform": "3"
+  },
+  {
+   "t": 10,
+   "train": "leg1",
+   "delay": 7,
+   "platform": "3"
+  },
+  {
+   "t": 15,
+   "train": "leg1",
+   "delay": 6,
+   "platform": "3"
+  },
+  {
+   "t": 20,
+   "train": "leg1",
+   "delay": 7,
+   "platform": "3"
+  },
+  {
+   "t": 25,
+   "train": "leg1",
+   "delay": 7,
+   "platform": "3"
+  },
+  {
+   "t": 30,
+   "train": "leg1",
+   "delay": 7,
+   "platform": "3"
+  },
+  {
+   "t": 80,
+   "train": "leg1",
+   "delay": 8,
+   "platform": "3"
+  },
+  {
+   "t": 85,
+   "train": "leg1",
+   "delay": 8,
+   "platform": "3"
+  },
+  {
+   "t": 90,
+   "train": "leg1",
+   "delay": 8,
+   "platform": "3"
+  },
+  {
+   "t": 95,
+   "train": "leg1",
+   "delay": 8,
+   "platform": "3"
+  },
+  {
+   "t": 100,
+   "train": "leg1",
+   "delay": 8,
+   "platform": "3"
+  },
+  {
+   "t": 105,
+   "train": "leg1",
+   "delay": 8,
+   "platform": "3"
+  },
+  {
+   "t": 110,
+   "train": "leg1",
+   "delay": 8,
+   "platform": "3"
+  },
+  {
+   "t": 115,
+   "train": "leg1",
+   "delay": 8,
+   "platform": "3"
+  },
+  {
+   "t": 128,
+   "train": "leg1",
+   "arrived": true,
+   "delay": 8,
+   "platform": "3"
+  },
+  {
+   "t": 130,
+   "train": "leg2",
+   "delay": 0,
+   "platform": "6"
+  },
+  {
+   "t": 135,
+   "train": "leg2",
+   "delay": 0,
+   "platform": "6"
+  },
+  {
+   "t": 140,
+   "train": "leg2",
+   "delay": 0,
+   "platform": "6"
+  },
+  {
+   "t": 145,
+   "train": "leg2",
+   "delay": 0,
+   "platform": "6"
+  },
+  {
+   "t": 150,
+   "train": "leg2",
+   "departed": true,
+   "delay": 0,
+   "platform": "6"
+  }
+ ]
+}

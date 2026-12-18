@@ -1,0 +1,410 @@
+{
+ "name": "both_delayed",
+ "title": "Both trains ~40 min late at ALJN: connection still safe, stay silent",
+ "expect": {
+  "final_status": "CONNECTED",
+  "max_alerts": 0
+ },
+ "base_time_ist": "2026-12-20T05:00",
+ "tick_min": 5,
+ "duration_min": 220,
+ "trip": {
+  "trip_id": "demo-both-late",
+  "interchange": "ALJN",
+  "leg1_train": "99107",
+  "leg1_sched_arr_min": 100,
+  "leg2_train": "99108",
+  "leg2_sched_dep_min": 125,
+  "leg1_platform": "2",
+  "leg2_platform": "3",
+  "mobility": "solo"
+ },
+ "events": [
+  {
+   "t": 0,
+   "train": "leg1",
+   "delay": 40,
+   "platform": "2"
+  },
+  {
+   "t": 5,
+   "train": "leg1",
+   "delay": 40,
+   "platform": "2"
+  },
+  {
+   "t": 10,
+   "train": "leg1",
+   "delay": 40,
+   "platform": "2"
+  },
+  {
+   "t": 15,
+   "train": "leg1",
+   "delay": 40,
+   "platform": "2"
+  },
+  {
+   "t": 20,
+   "train": "leg1",
+   "delay": 40,
+   "platform": "2"
+  },
+  {
+   "t": 25,
+   "train": "leg1",
+   "delay": 40,
+   "platform": "2"
+  },
+  {
+   "t": 30,
+   "train": "leg1",
+   "delay": 40,
+   "platform": "2"
+  },
+  {
+   "t": 35,
+   "train": "leg1",
+   "delay": 40,
+   "platform": "2"
+  },
+  {
+   "t": 40,
+   "train": "leg1",
+   "delay": 40,
+   "platform": "2"
+  },
+  {
+   "t": 45,
+   "train": "leg1",
+   "delay": 40,
+   "platform": "2"
+  },
+  {
+   "t": 50,
+   "train": "leg1",
+   "delay": 40,
+   "platform": "2"
+  },
+  {
+   "t": 55,
+   "train": "leg1",
+   "delay": 40,
+   "platform": "2"
+  },
+  {
+   "t": 60,
+   "train": "leg1",
+   "delay": 40,
+   "platform": "2"
+  },
+  {
+   "t": 65,
+   "train": "leg1",
+   "delay": 40,
+   "platform": "2"
+  },
+  {
+   "t": 70,
+   "train": "leg1",
+   "delay": 40,
+   "platform": "2"
+  },
+  {
+   "t": 75,
+   "train": "leg1",
+   "delay": 40,
+   "platform": "2"
+  },
+  {
+   "t": 80,
+   "train": "leg1",
+   "delay": 40,
+   "platform": "2"
+  },
+  {
+   "t": 85,
+   "train": "leg1",
+   "delay": 40,
+   "platform": "2"
+  },
+  {
+   "t": 90,
+   "train": "leg1",
+   "delay": 40,
+   "platform": "2"
+  },
+  {
+   "t": 95,
+   "train": "leg1",
+   "delay": 40,
+   "platform": "2"
+  },
+  {
+   "t": 100,
+   "train": "leg1",
+   "delay": 40,
+   "platform": "2"
+  },
+  {
+   "t": 105,
+   "train": "leg1",
+   "delay": 40,
+   "platform": "2"
+  },
+  {
+   "t": 110,
+   "train": "leg1",
+   "delay": 40,
+   "platform": "2"
+  },
+  {
+   "t": 115,
+   "train": "leg1",
+   "delay": 40,
+   "platform": "2"
+  },
+  {
+   "t": 120,
+   "train": "leg1",
+   "delay": 40,
+   "platform": "2"
+  },
+  {
+   "t": 125,
+   "train": "leg1",
+   "delay": 40,
+   "platform": "2"
+  },
+  {
+   "t": 130,
+   "train": "leg1",
+   "delay": 40,
+   "platform": "2"
+  },
+  {
+   "t": 135,
+   "train": "leg1",
+   "delay": 40,
+   "platform": "2"
+  },
+  {
+   "t": 140,
+   "train": "leg1",
+   "arrived": true,
+   "delay": 40,
+   "platform": "2"
+  },
+  {
+   "t": 0,
+   "train": "leg2",
+   "delay": 45,
+   "platform": "3"
+  },
+  {
+   "t": 5,
+   "train": "leg2",
+   "delay": 45,
+   "platform": "3"
+  },
+  {
+   "t": 10,
+   "train": "leg2",
+   "delay": 45,
+   "platform": "3"
+  },
+  {
+   "t": 15,
+   "train": "leg2",
+   "delay": 45,
+   "platform": "3"
+  },
+  {
+   "t": 20,
+   "train": "leg2",
+   "delay": 45,
+   "platform": "3"
+  },
+  {
+   "t": 25,
+   "train": "leg2",
+   "delay": 45,
+   "platform": "3"
+  },
+  {
+   "t": 30,
+   "train": "leg2",
+   "delay": 45,
+   "platform": "3"
+  },
+  {
+   "t": 35,
+   "train": "leg2",
+   "delay": 45,
+   "platform": "3"
+  },
+  {
+   "t": 40,
+   "train": "leg2",
+   "delay": 45,
+   "platform": "3"
+  },
+  {
+   "t": 45,
+   "train": "leg2",
+   "delay": 45,
+   "platform": "3"
+  },
+  {
+   "t": 50,
+   "train": "leg2",
+   "delay": 45,
+   "platform": "3"
+  },
+  {
+   "t": 55,
+   "train": "leg2",
+   "delay": 45,
+   "platform": "3"
+  },
+  {
+   "t": 60,
+   "train": "leg2",
+   "delay": 45,
+   "platform": "3"
+  },
+  {
+   "t": 65,
+   "train": "leg2",
+   "delay": 45,
+   "platform": "3"
+  },
+  {
+   "t": 70,
+   "train": "leg2",
+   "delay": 45,
+   "platform": "3"
+  },
+  {
+   "t": 75,
+   "train": "leg2",
+   "delay": 45,
+   "platform": "3"
+  },
+  {
+   "t": 80,
+   "train": "leg2",
+   "delay": 45,
+   "platform": "3"
+  },
+  {
+   "t": 85,
+   "train": "leg2",
+   "delay": 45,
+   "platform": "3"
+  },
+  {
+   "t": 90,
+   "train": "leg2",
+   "delay": 45,
+   "platform": "3"
+  },
+  {
+   "t": 95,
+   "train": "leg2",
+   "delay": 45,
+   "platform": "3"
+  },
+  {
+   "t": 100,
+   "train": "leg2",
+   "delay": 45,
+   "platform": "3"
+  },
+  {
+   "t": 105,
+   "train": "leg2",
+   "delay": 45,
+   "platform": "3"
+  },
+  {
+   "t": 110,
+   "train": "leg2",
+   "delay": 45,
+   "platform": "3"
+  },
+  {
+   "t": 115,
+   "train": "leg2",
+   "delay": 45,
+   "platform": "3"
+  },
+  {
+   "t": 120,
+   "train": "leg2",
+   "delay": 45,
+   "platform": "3"
+  },
+  {
+   "t": 125,
+   "train": "leg2",
+   "delay": 45,
+   "platform": "3"
+  },
+  {
+   "t": 130,
+   "train": "leg2",
+   "delay": 45,
+   "platform": "3"
+  },
+  {
+   "t": 135,
+   "train": "leg2",
+   "delay": 45,
+   "platform": "3"
+  },
+  {
+   "t": 140,
+   "train": "leg2",
+   "delay": 45,
+   "platform": "3"
+  },
+  {
+   "t": 145,
+   "train": "leg2",
+   "delay": 45,
+   "platform": "3"
+  },
+  {
+   "t": 150,
+   "train": "leg2",
+   "delay": 45,
+   "platform": "3"
+  },
+  {
+   "t": 155,
+   "train": "leg2",
+   "delay": 45,
+   "platform": "3"
+  },
+  {
+   "t": 160,
+   "train": "leg2",
+   "delay": 45,
+   "platform": "3"
+  },
+  {
+   "t": 165,
+   "train": "leg2",
+   "delay": 45,
+   "platform": "3"
+  },
+  {
+   "t": 170,
+   "train": "leg2",
+   "departed": true,
+   "delay": 45,
+   "platform": "3"
+  }
+ ]
+}

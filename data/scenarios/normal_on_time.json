@@ -1,0 +1,267 @@
+{
+ "name": "normal_on_time",
+ "title": "Normal trip at CNB: small delays, fresh data, comfortable buffer -> silent",
+ "expect": {
+  "final_status": "CONNECTED",
+  "max_alerts": 0
+ },
+ "base_time_ist": "2026-12-20T05:00",
+ "tick_min": 5,
+ "duration_min": 200,
+ "trip": {
+  "trip_id": "demo-normal",
+  "interchange": "CNB",
+  "leg1_train": "99101",
+  "leg1_sched_arr_min": 120,
+  "leg2_train": "99102",
+  "leg2_sched_dep_min": 160,
+  "leg2_arr_dest_min": 330,
+  "leg1_platform": "1",
+  "leg2_platform": "4",
+  "leg2_originates_here": true,
+  "mobility": "solo"
+ },
+ "events": [
+  {
+   "t": 0,
+   "train": "leg1",
+   "delay": 0,
+   "platform": "1"
+  },
+  {
+   "t": 5,
+   "train": "leg1",
+   "delay": 0,
+   "platform": "1"
+  },
+  {
+   "t": 10,
+   "train": "leg1",
+   "delay": 1,
+   "platform": "1"
+  },
+  {
+   "t": 15,
+   "train": "leg1",
+   "delay": 1,
+   "platform": "1"
+  },
+  {
+   "t": 20,
+   "train": "leg1",
+   "delay": 2,
+   "platform": "1"
+  },
+  {
+   "t": 25,
+   "train": "leg1",
+   "delay": 2,
+   "platform": "1"
+  },
+  {
+   "t": 30,
+   "train": "leg1",
+   "delay": 1,
+   "platform": "1"
+  },
+  {
+   "t": 35,
+   "train": "leg1",
+   "delay": 1,
+   "platform": "1"
+  },
+  {
+   "t": 40,
+   "train": "leg1",
+   "delay": 2,
+   "platform": "1"
+  },
+  {
+   "t": 45,
+   "train": "leg1",
+   "delay": 3,
+   "platform": "1"
+  },
+  {
+   "t": 50,
+   "train": "leg1",
+   "delay": 3,
+   "platform": "1"
+  },
+  {
+   "t": 55,
+   "train": "leg1",
+   "delay": 2,
+   "platform": "1"
+  },
+  {
+   "t": 60,
+   "train": "leg1",
+   "delay": 2,
+   "platform": "1"
+  },
+  {
+   "t": 65,
+   "train": "leg1",
+   "delay": 2,
+   "platform": "1"
+  },
+  {
+   "t": 70,
+   "train": "leg1",
+   "delay": 3,
+   "platform": "1"
+  },
+  {
+   "t": 75,
+   "train": "leg1",
+   "delay": 3,
+   "platform": "1"
+  },
+  {
+   "t": 80,
+   "train": "leg1",
+   "delay": 2,
+   "platform": "1"
+  },
+  {
+   "t": 85,
+   "train": "leg1",
+   "delay": 2,
+   "platform": "1"
+  },
+  {
+   "t": 90,
+   "train": "leg1",
+   "delay": 2,
+   "platform": "1"
+  },
+  {
+   "t": 95,
+   "train": "leg1",
+   "delay": 2,
+   "platform": "1"
+  },
+  {
+   "t": 100,
+   "train": "leg1",
+   "delay": 3,
+   "platform": "1"
+  },
+  {
+   "t": 105,
+   "train": "leg1",
+   "delay": 2,
+   "platform": "1"
+  },
+  {
+   "t": 110,
+   "train": "leg1",
+   "delay": 2,
+   "platform": "1"
+  },
+  {
+   "t": 115,
+   "train": "leg1",
+   "delay": 2,
+   "platform": "1"
+  },
+  {
+   "t": 120,
+   "train": "leg1",
+   "delay": 2,
+   "platform": "1"
+  },
+  {
+   "t": 122,
+   "train": "leg1",
+   "arrived": true,
+   "delay": 2,
+   "platform": "1"
+  },
+  {
+   "t": 140,
+   "train": "leg2",
+   "delay": 0,
+   "platform": "4"
+  },
+  {
+   "t": 145,
+   "train": "leg2",
+   "delay": 0,
+   "platform": "4"
+  },
+  {
+   "t": 150,
+   "train": "leg2",
+   "delay": 0,
+   "platform": "4"
+  },
+  {
+   "t": 155,
+   "train": "leg2",
+   "delay": 0,
+   "platform": "4"
+  },
+  {
+   "t": 160,
+   "train": "leg2",
+   "departed": true,
+   "delay": 0,
+   "platform": "4"
+  }
+ ],
+ "fallbacks": [
+  {
+   "train_no": "99211",
+   "train_name": "Demo Intercity",
+   "type_code": "SUF",
+   "type_label": "Superfast",
+   "dep_min": 215,
+   "arr_dest_min": 395,
+   "platform": "3"
+  },
+  {
+   "train_no": "99213",
+   "train_name": "Demo Mail",
+   "type_code": "MEX",
+   "type_label": "Mail/Express",
+   "dep_min": 250,
+   "arr_dest_min": 460
+  },
+  {
+   "train_no": "99215",
+   "train_name": "Demo Vande Bharat",
+   "type_code": "VNDB",
+   "type_label": "Vande Bharat",
+   "dep_min": 235,
+   "arr_dest_min": 370,
+   "platform": "6"
+  },
+  {
+   "train_no": "99217",
+   "train_name": "Demo Express",
+   "type_code": "EXP",
+   "type_label": "Express",
+   "dep_min": 300,
+   "arr_dest_min": 520,
+   "cancelled": true
+  },
+  {
+   "train_no": "99219",
+   "train_name": "Demo Late Night Exp",
+   "type_code": "MEX",
+   "type_label": "Mail/Express",
+   "dep_min": 600,
+   "arr_dest_min": 790
+  },
+  {
+   "train_no": "99221",
+   "train_name": "Demo Passenger",
+   "type_code": "PAS",
+   "type_label": "Passenger",
+   "dep_min": 205,
+   "arr_dest_min": 520
+  }
+ ]
+}

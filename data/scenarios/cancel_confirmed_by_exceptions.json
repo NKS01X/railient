@@ -1,0 +1,223 @@
+{
+ "name": "cancel_confirmed_by_exceptions",
+ "title": "One board flag, then NTES exceptions() lists the train cancelled for the date -> CANCELLED without waiting for a 2nd flag",
+ "expect": {
+  "final_status": "CANCELLED",
+  "kinds_exact": [
+   "CANCELLED"
+  ],
+  "cancel_alert_at": 65
+ },
+ "base_time_ist": "2026-12-20T05:00",
+ "tick_min": 5,
+ "duration_min": 260,
+ "exception_checks": [
+  {
+   "t": 62,
+   "train": "leg2",
+   "cancelled": true
+  }
+ ],
+ "trip": {
+  "trip_id": "demo-exc",
+  "interchange": "LKO",
+  "leg1_train": "99115",
+  "leg1_sched_arr_min": 120,
+  "leg2_train": "99116",
+  "leg2_sched_dep_min": 170,
+  "mobility": "solo"
+ },
+ "events": [
+  {
+   "t": 0,
+   "train": "leg1",
+   "delay": 3,
+   "platform": "5"
+  },
+  {
+   "t": 5,
+   "train": "leg1",
+   "delay": 3,
+   "platform": "5"
+  },
+  {
+   "t": 10,
+   "train": "leg1",
+   "delay": 3,
+   "platform": "5"
+  },
+  {
+   "t": 15,
+   "train": "leg1",
+   "delay": 3,
+   "platform": "5"
+  },
+  {
+   "t": 20,
+   "train": "leg1",
+   "delay": 3,
+   "platform": "5"
+  },
+  {
+   "t": 25,
+   "train": "leg1",
+   "delay": 3,
+   "platform": "5"
+  },
+  {
+   "t": 30,
+   "train": "leg1",
+   "delay": 3,
+   "platform": "5"
+  },
+  {
+   "t": 35,
+   "train": "leg1",
+   "delay": 3,
+   "platform": "5"
+  },
+  {
+   "t": 40,
+   "train": "leg1",
+   "delay": 3,
+   "platform": "5"
+  },
+  {
+   "t": 45,
+   "train": "leg1",
+   "delay": 3,
+   "platform": "5"
+  },
+  {
+   "t": 50,
+   "train": "leg1",
+   "delay": 3,
+   "platform": "5"
+  },
+  {
+   "t": 55,
+   "train": "leg1",
+   "delay": 3,
+   "platform": "5"
+  },
+  {
+   "t": 60,
+   "train": "leg1",
+   "delay": 3,
+   "platform": "5"
+  },
+  {
+   "t": 65,
+   "train": "leg1",
+   "delay": 3,
+   "platform": "5"
+  },
+  {
+   "t": 70,
+   "train": "leg1",
+   "delay": 3,
+   "platform": "5"
+  },
+  {
+   "t": 75,
+   "train": "leg1",
+   "delay": 3,
+   "platform": "5"
+  },
+  {
+   "t": 80,
+   "train": "leg1",
+   "delay": 3,
+   "platform": "5"
+  },
+  {
+   "t": 85,
+   "train": "leg1",
+   "delay": 3,
+   "platform": "5"
+  },
+  {
+   "t": 90,
+   "train": "leg1",
+   "delay": 3,
+   "platform": "5"
+  },
+  {
+   "t": 95,
+   "train": "leg1",
+   "delay": 3,
+   "platform": "5"
+  },
+  {
+   "t": 100,
+   "train": "leg1",
+   "delay": 3,
+   "platform": "5"
+  },
+  {
+   "t": 105,
+   "train": "leg1",
+   "delay": 3,
+   "platform": "5"
+  },
+  {
+   "t": 110,
+   "train": "leg1",
+   "delay": 3,
+   "platform": "5"
+  },
+  {
+   "t": 115,
+   "train": "leg1",
+   "delay": 3,
+   "platform": "5"
+  },
+  {
+   "t": 120,
+   "train": "leg1",
+   "delay": 3,
+   "platform": "5"
+  },
+  {
+   "t": 30,
+   "train": "leg2",
+   "delay": 0,
+   "platform": "7"
+  },
+  {
+   "t": 35,
+   "train": "leg2",
+   "delay": 0,
+   "platform": "7"
+  },
+  {
+   "t": 40,
+   "train": "leg2",
+   "delay": 0,
+   "platform": "7"
+  },
+  {
+   "t": 45,
+   "train": "leg2",
+   "delay": 0,
+   "platform": "7"
+  },
+  {
+   "t": 50,
+   "train": "leg2",
+   "delay": 0,
+   "platform": "7"
+  },
+  {
+   "t": 55,
+   "train": "leg2",
+   "delay": 0,
+   "platform": "7"
+  },
+  {
+   "t": 60,
+   "train": "leg2",
+   "cancelled": true
+  }
+ ]
+}

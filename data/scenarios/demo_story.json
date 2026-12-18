@@ -1,0 +1,615 @@
+{
+ "name": "demo_story",
+ "title": "Demo at LKO: safe -> patchy gap -> data returns 12 min worse + platform moved far -> warning with live-ranked alternatives -> leg 2 runs late and saves the trip",
+ "expect": {
+  "final_status": "CONNECTED",
+  "max_alerts": 4,
+  "must_include": [
+   "RISK_ESCALATION",
+   "RISK_RECOVERY"
+  ]
+ },
+ "base_time_ist": "2026-12-20T05:00",
+ "tick_min": 5,
+ "duration_min": 220,
+ "trip": {
+  "trip_id": "demo-story",
+  "interchange": "LKO",
+  "leg1_train": "99119",
+  "leg1_sched_arr_min": 120,
+  "leg2_train": "99120",
+  "leg2_sched_dep_min": 158,
+  "leg2_arr_dest_min": 320,
+  "leg1_platform": "1",
+  "leg2_platform": "2",
+  "mobility": "luggage"
+ },
+ "actions": [
+  {
+   "t": 40,
+   "action": "drop_pings",
+   "role": "leg1",
+   "n": 8
+  },
+  {
+   "t": 85,
+   "action": "set_platform",
+   "role": "leg2",
+   "platform": "9"
+  }
+ ],
+ "events": [
+  {
+   "t": 0,
+   "train": "leg1",
+   "delay": 8,
+   "platform": "1"
+  },
+  {
+   "t": 5,
+   "train": "leg1",
+   "delay": 8,
+   "platform": "1"
+  },
+  {
+   "t": 10,
+   "train": "leg1",
+   "delay": 9,
+   "platform": "1"
+  },
+  {
+   "t": 15,
+   "train": "leg1",
+   "delay": 9,
+   "platform": "1"
+  },
+  {
+   "t": 20,
+   "train": "leg1",
+   "delay": 9,
+   "platform": "1"
+  },
+  {
+   "t": 25,
+   "train": "leg1",
+   "delay": 10,
+   "platform": "1"
+  },
+  {
+   "t": 30,
+   "train": "leg1",
+   "delay": 10,
+   "platform": "1"
+  },
+  {
+   "t": 35,
+   "train": "leg1",
+   "delay": 10,
+   "platform": "1"
+  },
+  {
+   "t": 40,
+   "train": "leg1",
+   "delay": 10,
+   "platform": "1"
+  },
+  {
+   "t": 45,
+   "train": "leg1",
+   "delay": 10,
+   "platform": "1"
+  },
+  {
+   "t": 50,
+   "train": "leg1",
+   "delay": 10,
+   "platform": "1"
+  },
+  {
+   "t": 55,
+   "train": "leg1",
+   "delay": 10,
+   "platform": "1"
+  },
+  {
+   "t": 60,
+   "train": "leg1",
+   "delay": 10,
+   "platform": "1"
+  },
+  {
+   "t": 65,
+   "train": "leg1",
+   "delay": 10,
+   "platform": "1"
+  },
+  {
+   "t": 70,
+   "train": "leg1",
+   "delay": 10,
+   "platform": "1"
+  },
+  {
+   "t": 75,
+   "train": "leg1",
+   "delay": 10,
+   "platform": "1"
+  },
+  {
+   "t": 80,
+   "train": "leg1",
+   "delay": 20,
+   "platform": "1"
+  },
+  {
+   "t": 85,
+   "train": "leg1",
+   "delay": 22,
+   "platform": "1"
+  },
+  {
+   "t": 90,
+   "train": "leg1",
+   "delay": 22,
+   "platform": "1"
+  },
+  {
+   "t": 95,
+   "train": "leg1",
+   "delay": 22,
+   "platform": "1"
+  },
+  {
+   "t": 100,
+   "train": "leg1",
+   "delay": 22,
+   "platform": "1"
+  },
+  {
+   "t": 105,
+   "train": "leg1",
+   "delay": 22,
+   "platform": "1"
+  },
+  {
+   "t": 110,
+   "train": "leg1",
+   "delay": 22,
+   "platform": "1"
+  },
+  {
+   "t": 115,
+   "train": "leg1",
+   "delay": 22,
+   "platform": "1"
+  },
+  {
+   "t": 120,
+   "train": "leg1",
+   "delay": 22,
+   "platform": "1"
+  },
+  {
+   "t": 125,
+   "train": "leg1",
+   "delay": 22,
+   "platform": "1"
+  },
+  {
+   "t": 142,
+   "train": "leg1",
+   "arrived": true,
+   "delay": 22,
+   "platform": "1"
+  },
+  {
+   "t": 60,
+   "train": "leg2",
+   "delay": 0,
+   "platform": "2"
+  },
+  {
+   "t": 65,
+   "train": "leg2",
+   "delay": 0,
+   "platform": "2"
+  },
+  {
+   "t": 70,
+   "train": "leg2",
+   "delay": 0,
+   "platform": "2"
+  },
+  {
+   "t": 75,
+   "train": "leg2",
+   "delay": 0,
+   "platform": "2"
+  },
+  {
+   "t": 80,
+   "train": "leg2",
+   "delay": 0,
+   "platform": "2"
+  },
+  {
+   "t": 85,
+   "train": "leg2",
+   "delay": 0,
+   "platform": "2"
+  },
+  {
+   "t": 90,
+   "train": "leg2",
+   "delay": 0,
+   "platform": "2"
+  },
+  {
+   "t": 95,
+   "train": "leg2",
+   "delay": 0,
+   "platform": "2"
+  },
+  {
+   "t": 100,
+   "train": "leg2",
+   "delay": 0,
+   "platform": "2"
+  },
+  {
+   "t": 105,
+   "train": "leg2",
+   "delay": 25,
+   "platform": "2"
+  },
+  {
+   "t": 110,
+   "train": "leg2",
+   "delay": 25,
+   "platform": "2"
+  },
+  {
+   "t": 115,
+   "train": "leg2",
+   "delay": 25,
+   "platform": "2"
+  },
+  {
+   "t": 120,
+   "train": "leg2",
+   "delay": 25,
+   "platform": "2"
+  },
+  {
+   "t": 125,
+   "train": "leg2",
+   "delay": 25,
+   "platform": "2"
+  },
+  {
+   "t": 130,
+   "train": "leg2",
+   "delay": 25,
+   "platform": "2"
+  },
+  {
+   "t": 135,
+   "train": "leg2",
+   "delay": 25,
+   "platform": "2"
+  },
+  {
+   "t": 140,
+   "train": "leg2",
+   "delay": 25,
+   "platform": "2"
+  },
+  {
+   "t": 145,
+   "train": "leg2",
+   "delay": 25,
+   "platform": "2"
+  },
+  {
+   "t": 150,
+   "train": "leg2",
+   "delay": 25,
+   "platform": "2"
+  },
+  {
+   "t": 155,
+   "train": "leg2",
+   "delay": 25,
+   "platform": "2"
+  },
+  {
+   "t": 160,
+   "train": "leg2",
+   "delay": 25,
+   "platform": "2"
+  },
+  {
+   "t": 165,
+   "train": "leg2",
+   "delay": 25,
+   "platform": "2"
+  },
+  {
+   "t": 170,
+   "train": "leg2",
+   "delay": 25,
+   "platform": "2"
+  },
+  {
+   "t": 175,
+   "train": "leg2",
+   "delay": 25,
+   "platform": "2"
+  },
+  {
+   "t": 183,
+   "train": "leg2",
+   "departed": true,
+   "delay": 25,
+   "platform": "9"
+  },
+  {
+   "t": 0,
+   "train": "99251",
+   "delay": 0,
+   "platform": "4"
+  },
+  {
+   "t": 10,
+   "train": "99251",
+   "delay": 0,
+   "platform": "4"
+  },
+  {
+   "t": 20,
+   "train": "99251",
+   "delay": 0,
+   "platform": "4"
+  },
+  {
+   "t": 30,
+   "train": "99251",
+   "delay": 0,
+   "platform": "4"
+  },
+  {
+   "t": 40,
+   "train": "99251",
+   "delay": 0,
+   "platform": "4"
+  },
+  {
+   "t": 50,
+   "train": "99251",
+   "delay": 0,
+   "platform": "4"
+  },
+  {
+   "t": 60,
+   "train": "99251",
+   "delay": 0,
+   "platform": "4"
+  },
+  {
+   "t": 70,
+   "train": "99251",
+   "delay": 0,
+   "platform": "4"
+  },
+  {
+   "t": 80,
+   "train": "99251",
+   "delay": 10,
+   "platform": "4"
+  },
+  {
+   "t": 90,
+   "train": "99251",
+   "delay": 10,
+   "platform": "4"
+  },
+  {
+   "t": 100,
+   "train": "99251",
+   "delay": 10,
+   "platform": "4"
+  },
+  {
+   "t": 110,
+   "train": "99251",
+   "delay": 10,
+   "platform": "4"
+  },
+  {
+   "t": 120,
+   "train": "99251",
+   "delay": 10,
+   "platform": "4"
+  },
+  {
+   "t": 130,
+   "train": "99251",
+   "delay": 10,
+   "platform": "4"
+  },
+  {
+   "t": 140,
+   "train": "99251",
+   "delay": 10,
+   "platform": "4"
+  },
+  {
+   "t": 150,
+   "train": "99251",
+   "delay": 10,
+   "platform": "4"
+  },
+  {
+   "t": 160,
+   "train": "99251",
+   "delay": 10,
+   "platform": "4"
+  },
+  {
+   "t": 170,
+   "train": "99251",
+   "delay": 10,
+   "platform": "4"
+  },
+  {
+   "t": 180,
+   "train": "99251",
+   "delay": 10,
+   "platform": "4"
+  },
+  {
+   "t": 190,
+   "train": "99251",
+   "delay": 10,
+   "platform": "4"
+  },
+  {
+   "t": 60,
+   "train": "99253",
+   "delay": 0,
+   "platform": "8"
+  },
+  {
+   "t": 70,
+   "train": "99253",
+   "delay": 0,
+   "platform": "8"
+  },
+  {
+   "t": 80,
+   "train": "99253",
+   "delay": 0,
+   "platform": "8"
+  },
+  {
+   "t": 90,
+   "train": "99253",
+   "delay": 0,
+   "platform": "8"
+  },
+  {
+   "t": 100,
+   "train": "99253",
+   "delay": 0,
+   "platform": "8"
+  },
+  {
+   "t": 110,
+   "train": "99253",
+   "delay": 0,
+   "platform": "8"
+  },
+  {
+   "t": 120,
+   "train": "99253",
+   "delay": 0,
+   "platform": "8"
+  },
+  {
+   "t": 130,
+   "train": "99253",
+   "delay": 0,
+   "platform": "8"
+  },
+  {
+   "t": 140,
+   "train": "99253",
+   "delay": 0,
+   "platform": "8"
+  },
+  {
+   "t": 150,
+   "train": "99253",
+   "delay": 0,
+   "platform": "8"
+  },
+  {
+   "t": 160,
+   "train": "99253",
+   "delay": 0,
+   "platform": "8"
+  },
+  {
+   "t": 170,
+   "train": "99253",
+   "delay": 0,
+   "platform": "8"
+  },
+  {
+   "t": 180,
+   "train": "99253",
+   "delay": 0,
+   "platform": "8"
+  },
+  {
+   "t": 190,
+   "train": "99253",
+   "delay": 0,
+   "platform": "8"
+  },
+  {
+   "t": 200,
+   "train": "99253",
+   "delay": 0,
+   "platform": "8"
+  },
+  {
+   "t": 210,
+   "train": "99253",
+   "delay": 0,
+   "platform": "8"
+  },
+  {
+   "t": 220,
+   "train": "99253",
+   "delay": 0,
+   "platform": "8"
+  }
+ ],
+ "fallbacks": [
+  {
+   "train_no": "99251",
+   "train_name": "Demo Gomti Exp",
+   "type_code": "SUF",
+   "type_label": "Superfast",
+   "dep_min": 195,
+   "arr_dest_min": 350,
+   "platform": "4"
+  },
+  {
+   "train_no": "99253",
+   "train_name": "Demo Vande Bharat",
+   "type_code": "VNDB",
+   "type_label": "Vande Bharat",
+   "dep_min": 225,
+   "arr_dest_min": 345,
+   "platform": "8"
+  },
+  {
+   "train_no": "99255",
+   "train_name": "Demo Passenger",
+   "type_code": "PAS",
+   "type_label": "Passenger",
+   "dep_min": 175,
+   "arr_dest_min": 450
+  },
+  {
+   "train_no": "99257",
+   "train_name": "Demo Next-day Exp",
+   "type_code": "MEX",
+   "type_label": "Mail/Express",
+   "dep_min": 1500,
+   "arr_dest_min": 1680
+  }
+ ]
+}
