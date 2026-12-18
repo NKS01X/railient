@@ -1,0 +1,6 @@
+region           = "ap-south-1"
+data_mode        = "ntes"
+enable_demo_tick = false
+enable_poller    = false
+cors_origins     = ["http://localhost:5173"]
+# alert_email   = "your-confirmed-email@example.com"
