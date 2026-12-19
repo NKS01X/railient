@@ -86,6 +86,17 @@ resource "aws_cognito_user_pool_client" "web" {
   id_token_validity                    = 15
   refresh_token_validity               = 1
 
+  lifecycle {
+    # Cognito omits this creation-only flag on import. A null-to-false
+    # difference would replace the client ID embedded in the web app.
+    ignore_changes = [generate_secret]
+
+    postcondition {
+      condition     = self.client_secret == null || self.client_secret == ""
+      error_message = "Railient requires a public Cognito browser client without a secret."
+    }
+  }
+
   token_validity_units {
     access_token  = "minutes"
     id_token      = "minutes"
