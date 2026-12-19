@@ -62,8 +62,7 @@ function AccountGate({ children }: { children: ReactNode }) {
     <main className="auth-shell">
       <section className="auth-card" aria-label="Sign in">
         <div className="auth-brand">
-          <img src="/mark.svg" alt="" width="36" />
-          <span>Railient</span>
+          <img src="/railient.png" alt="Railient" width="108" />
         </div>
         {checking ? (
           <div className="auth-status" role="status">

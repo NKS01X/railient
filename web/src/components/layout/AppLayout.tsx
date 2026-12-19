@@ -14,8 +14,7 @@ export const AppLayout: React.FC<{ children: React.ReactNode }> = ({ children })
       <header className="mast">
         <div className="wrap">
           <Link className="brand" to="/">
-            <img src="/mark.svg" alt="" width="36" />
-            Railient
+            <img src="/railient.png" alt="Railient" width="72" />
           </Link>
           <nav>
             <NavLink to="/">

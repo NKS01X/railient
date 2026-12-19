@@ -98,7 +98,7 @@ resource "aws_cognito_user_pool_ui_customization" "web" {
   count        = var.cognito_domain_prefix == null ? 0 : 1
   user_pool_id = aws_cognito_user_pool.web[0].id
   css          = file("${path.module}/cognito-ui.css")
-  image_file   = filebase64("${path.module}/cognito-logo.png")
+  image_file   = filebase64("${path.module}/../web/public/railient.png")
 
   depends_on = [aws_cognito_user_pool_domain.web]
 }

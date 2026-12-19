@@ -398,7 +398,7 @@ details[open] summary svg {
   --color-slate-200: #dfdfd6;
 }
 :focus-visible { outline: 3px solid #167a85; outline-offset: 3px }
-.brand, .auth-brand { font-size: 26px; font-weight: 850; letter-spacing: -1.3px }
+.brand img, .auth-brand img { mix-blend-mode: multiply; height: auto }
 .mast { background: #fffefa }
 .panorama {
   background: linear-gradient(90deg, #ffe8c6 36%, transparent 59%),

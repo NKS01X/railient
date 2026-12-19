@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="docs/assets/railient.webp" alt="Railient honey badger mascot" width="220" />
+  <img src="web/public/railient.png" alt="Railient honey badger mascot" width="220" />
 </p>
 
 # Railient
