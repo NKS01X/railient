@@ -92,3 +92,12 @@ resource "aws_cognito_user_pool_client" "web" {
     refresh_token = "days"
   }
 }
+
+# Styles the hosted sign-in and sign-up pages to match the web app.
+resource "aws_cognito_user_pool_ui_customization" "web" {
+  count        = var.cognito_domain_prefix == null ? 0 : 1
+  user_pool_id = aws_cognito_user_pool.web[0].id
+  css          = file("${path.module}/cognito-ui.css")
+
+  depends_on = [aws_cognito_user_pool_domain.web]
+}

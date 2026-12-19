@@ -1,0 +1,52 @@
+/* Cognito hosted UI (sign in, sign up, verify, reset). Colors match web/src/index.css. */
+.background-customizable {
+  background-color: #f6f8f8;
+}
+.banner-customizable {
+  background-color: #ffffff;
+  border-bottom: 1px solid #dce4e5;
+  padding: 20px 0;
+}
+.logo-customizable {
+  max-width: 100%;
+  max-height: 100%;
+}
+.label-customizable {
+  color: #172f38;
+  font-weight: 600;
+}
+.textDescription-customizable,
+.legalText-customizable,
+.idpDescription-customizable {
+  color: #576c74;
+}
+.inputField-customizable {
+  height: 40px;
+  border: 1px solid #cfdadb;
+  border-radius: 8px;
+  background-color: #ffffff;
+  color: #172f38;
+}
+.inputField-customizable:focus {
+  border-color: #08685f;
+  outline: none;
+}
+.submitButton-customizable {
+  height: 40px;
+  border: 0;
+  border-radius: 8px;
+  background-color: #08685f;
+  color: #ffffff;
+  font-weight: 600;
+}
+.submitButton-customizable:hover {
+  background-color: #054d46;
+  color: #ffffff;
+}
+.redirect-customizable,
+.forgotPassword-customizable {
+  color: #08685f;
+}
+.errorMessage-customizable {
+  color: #ab3038;
+}
