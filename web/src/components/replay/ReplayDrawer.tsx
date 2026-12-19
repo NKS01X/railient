@@ -91,9 +91,6 @@ export const ReplayDrawer: React.FC<ReplayDrawerProps> = ({ open, onClose }) => 
             </div>
             <div>
               <h2 className="text-base font-bold text-slate-900">Replay Simulator</h2>
-              <p className="text-[11px] text-slate-600">
-                Simulate changes to train times and platforms.
-              </p>
             </div>
           </div>
           <button
@@ -109,8 +106,7 @@ export const ReplayDrawer: React.FC<ReplayDrawerProps> = ({ open, onClose }) => 
         <div className="flex-1 overflow-y-auto p-5 space-y-5">
           {!isReplayEnabled && (
             <div className="rounded-xl border border-amber-500/40 bg-amber-500/10 p-3.5 text-xs text-amber-800">
-              Replay controls are disabled when <code>DATA_MODE</code> is not{' '}
-              <code>replay</code>.
+              Replay is available in demo mode.
             </div>
           )}
 

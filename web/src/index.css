@@ -35,7 +35,7 @@ nav,
 nav a,
 .brand,
 .demo,
-.hero a,
+.page-heading a,
 .toolbar,
 .toolbar button,
 .ticketTop,
@@ -104,45 +104,31 @@ nav svg,
 main.wrap {
   padding: 32px 0 60px;
 }
-.hero {
-  position: relative;
-  isolation: isolate;
-  background: #e6efec;
-  border-radius: 16px;
-  padding: 32px 40px;
-  overflow: hidden;
+.page-heading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
 }
-.scene {
-  height: 100%;
-  position: absolute;
-  right: 0;
-  top: 0;
-  z-index: -1;
-}
-.hero h1 {
-  font-size: 42px;
+.page-heading h1 {
+  font-size: clamp(25px, 4vw, 34px);
   font-weight: 700;
-  letter-spacing: -1.7px;
   line-height: 1.2;
 }
-.hero p {
-  margin: 7px 0 24px;
-  color: #375359;
-  font-size: 16px;
-}
-.hero a {
+.page-heading a {
   background: var(--accent);
   color: white;
-  padding: 11px 19px;
-  width: fit-content;
-  border-radius: 8px;
+  padding: 8px 14px;
+  border-radius: 6px;
   font-weight: 600;
 }
-.hero a:hover {
+.page-heading a:hover {
   background: #054d46;
 }
-.hero svg:not(.scene) {
-  width: 19px;
+.page-heading svg {
+  width: 17px;
+  height: 17px;
 }
 .toolbar {
   margin: 32px 0 16px;
@@ -152,14 +138,6 @@ main.wrap {
   font-size: 21px;
   font-weight: 650;
   letter-spacing: -0.6px;
-}
-.toolbar span {
-  background: #e4ebeb;
-  border-radius: 6px;
-  padding: 3px 8px;
-  font-size: 14px;
-  vertical-align: middle;
-  margin-left: 4px;
 }
 .toolbar small {
   margin-left: auto;
@@ -284,13 +262,6 @@ details[open] summary svg {
   border: 0;
 }
 @media (max-width: 1080px) {
-  .scene {
-    right: -50px;
-    mask-image: linear-gradient(to right, transparent 23%, black 55%);
-  }
-  .hero p {
-    max-width: 320px;
-  }
   .journey section {
     padding: 0 16px;
   }
@@ -304,10 +275,6 @@ details[open] summary svg {
   }
   nav {
     gap: 16px;
-  }
-  .scene {
-    right: -90px;
-    mask-image: linear-gradient(to right, transparent 44%, black 70%);
   }
   .journey {
     grid-template-columns: 1fr 1fr;
@@ -356,30 +323,6 @@ details[open] summary svg {
   }
   main.wrap {
     padding-top: 18px;
-  }
-  .hero {
-    padding: 20px;
-  }
-  .hero h1 {
-    font-size: 32px;
-  }
-  .hero p {
-    font-size: 14px;
-    max-width: 200px;
-    margin-bottom: 15px;
-  }
-  .hero a {
-    font-size: 14px;
-    padding: 8px 12px;
-  }
-  .scene {
-    height: 125px;
-    top: auto;
-    bottom: 0;
-    right: -10px;
-    mask-image:
-      linear-gradient(transparent, black 40%), linear-gradient(to right, transparent 42%, black 80%);
-    mask-composite: intersect;
   }
   .toolbar {
     margin: 20px 0 12px;

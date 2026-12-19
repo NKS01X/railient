@@ -8,7 +8,6 @@ import {
   RefreshCw,
   Trash2,
 } from 'lucide-react'
-import { Scenery } from '../components/Scenery'
 import { FallbackServiceCards } from '../components/monitoring/FallbackServiceCards'
 import { StatusBadge } from '../components/ui/StatusBadge'
 import { useFogMode } from '../context/FogModeContext'
@@ -123,10 +122,8 @@ export function Dashboard() {
   const { trips, loading, error, refreshTrips } = useFogMode()
   return (
     <>
-      <div className="hero">
-        <Scenery />
+      <div className="page-heading">
         <h1>My trips</h1>
-        <p>Check your train connections and find later departures.</p>
         <Link to="/trips/new">
           <Plus />
           Add trip
@@ -134,7 +131,7 @@ export function Dashboard() {
       </div>
       <div className="toolbar">
         <h2>
-          Connections <span>{trips.length}</span>
+          Connections ({trips.length})
         </h2>
         <small>All times in IST</small>
         <button disabled={loading} onClick={() => void refreshTrips()}>

@@ -45,7 +45,7 @@ export const LiveTripCard: React.FC<LiveTripCardProps> = ({ trip }) => {
               <h2 className="text-lg font-bold text-slate-900">
                 {trip.leg1_src_code} → {trip.interchange_code} → {trip.leg2_dest_code}
               </h2>
-              <StatusBadge status={trip.alert_state} />
+              <span className="text-sm text-slate-600">Awaiting update</span>
             </div>
             <p className="mt-1 text-sm text-slate-600">
               Waiting for train updates. Scheduled arrival{' '}
@@ -67,13 +67,6 @@ export const LiveTripCard: React.FC<LiveTripCardProps> = ({ trip }) => {
         : pMissPct >= 15
           ? 'text-amber-800'
           : 'text-emerald-800'
-
-  const pMissBarColor =
-    pMissPct >= 60
-      ? 'bg-gradient-to-r from-orange-500 to-rose-500'
-      : pMissPct >= 30
-        ? 'bg-gradient-to-r from-amber-400 to-orange-500'
-        : 'bg-gradient-to-r from-emerald-400 to-teal-400'
 
   const remainingTransferMin = minutesBetween(risk.leg2.expected_time, risk.leg1.expected_time)
   const delayChartData =
@@ -131,19 +124,6 @@ export const LiveTripCard: React.FC<LiveTripCardProps> = ({ trip }) => {
             <div className={`mt-2 text-3xl font-extrabold tracking-tight ${pMissColor}`}>
               {pMissPct}%
             </div>
-            <div className="mt-3 h-2.5 w-full overflow-hidden rounded-full bg-slate-100">
-              <div
-                className={`h-full rounded-full transition-all duration-500 ${pMissBarColor}`}
-                style={{ width: `${Math.max(4, pMissPct)}%` }}
-              />
-            </div>
-            <p className="mt-2 text-[11px] text-slate-600">
-              {pMissPct < 20
-                ? 'Likely to make connection'
-                : pMissPct < 50
-                  ? 'Connection margin narrowing'
-                  : 'High probability of missing train'}
-            </p>
           </div>
 
           {/* 2. Time to spare Visualization */}
@@ -228,7 +208,7 @@ export const LiveTripCard: React.FC<LiveTripCardProps> = ({ trip }) => {
                 Data Freshness
               </span>
               <span
-                className={`rounded-md border px-2 py-0.5 text-[10px] font-bold ${trustStyle.badgeClass}`}
+                className={`text-xs font-semibold ${trustStyle.textClass}`}
               >
                 {trustStyle.label}
               </span>

@@ -1,5 +1,5 @@
 import React from 'react'
-import { ArrowRight, BellRing, CheckCircle2, TrainFront } from 'lucide-react'
+import { ArrowRight, TrainFront } from 'lucide-react'
 import { useFogMode } from '../../context/FogModeContext'
 import { formatIstDateTime } from '../../utils/time'
 import { Card } from '../ui/Card'
@@ -23,29 +23,8 @@ export const AlertHistoryPanel: React.FC<AlertHistoryPanelProps> = ({
 
   return (
     <Card className="overflow-hidden">
-      <div className="flex items-center justify-between border-b border-slate-200 px-5 py-4">
-        <div className="flex items-center gap-2.5">
-          <BellRing className="h-4 w-4 text-orange-800" />
-          <div>
-            <h3 className="text-base font-semibold text-slate-900">Alert History</h3>
-            <p className="text-xs text-slate-600">
-              Changes to your connections
-            </p>
-          </div>
-        </div>
-        <span className="rounded-full bg-slate-100 px-2.5 py-0.5 text-xs font-semibold text-slate-800">
-          {filtered.length} total
-        </span>
-      </div>
-
       {visible.length === 0 ? (
-        <div className="p-8 text-center">
-          <CheckCircle2 className="mx-auto h-8 w-8 text-emerald-800/70" />
-          <p className="mt-2 text-sm font-medium text-slate-800">No alerts triggered</p>
-          <p className="mt-1 text-xs text-slate-600">
-            No alerts yet.
-          </p>
-        </div>
+        <p className="px-5 py-4 text-sm text-slate-600">No alerts yet.</p>
       ) : (
         <div className="divide-y divide-slate-800/70">
           {visible.map((alert) => (
