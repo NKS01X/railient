@@ -52,3 +52,20 @@ python -m scripts.seed_dynamodb --local --endpoint-url http://localhost:4566 \
 ```
 
 Use separate working directories/state for LocalStack and AWS. Do not reuse dummy credentials in a live environment. When running the Python handlers directly outside Lambda, set `AWS_ENDPOINT_URL=http://localhost:4566` and all three table environment variables. When running inside LocalStack Lambda, use the injected endpoint or a container-reachable LocalStack address, not host loopback.
+
+## Browser access
+
+For the React app, configure an existing OpenID Connect provider to issue access tokens for this API. Set its issuer URL, API audience, and required access-token scope in `terraform.tfvars`:
+
+```hcl
+web_jwt = {
+  issuer   = "https://issuer.example.com"
+  audience = "fog-mode"
+  scope    = "fog:trips"
+}
+cors_origins = ["http://localhost:5173", "https://fog.example.com"]
+```
+
+Replace the examples with your actual provider values and web origins. Applying this configuration changes the protected routes from IAM authorization to JWT authorization and preserves the public health check. Keep `web_jwt` unset for SigV4 clients. Trip ownership is tied to the authenticated principal, so existing IAM-owned trips remain separate from JWT-owned trips.
+
+Set the frontend's `VITE_API_BASE_URL` to the deployed API URL and connect through Settings with an access token scoped to that API. See [the web setup](../web/README.md).

@@ -1,4 +1,4 @@
-name: Backend checks
+name: Repository checks
 on:
   push:
   pull_request:
@@ -35,3 +35,18 @@ jobs:
       - run: python -m scripts.deploy build
       - run: terraform -chdir=infra test
       - run: python -m scripts.check_package
+  web:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: web
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - run: npm ci
+      - run: npm test
+      - run: npm run build

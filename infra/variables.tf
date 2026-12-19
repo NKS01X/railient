@@ -71,3 +71,17 @@ variable "poller_reserved_concurrency" {
     error_message = "Use -1 or 1."
   }
 }
+
+variable "web_jwt" {
+  type = object({
+    issuer   = string
+    audience = string
+    scope    = string
+  })
+  description = "OIDC issuer, API audience and required access-token scope for browser clients. Null uses AWS IAM."
+  default     = null
+  validation {
+    condition     = var.web_jwt == null ? true : startswith(var.web_jwt.issuer, "https://") && trimspace(var.web_jwt.audience) != "" && trimspace(var.web_jwt.scope) != ""
+    error_message = "Configure an HTTPS issuer, API audience and required access-token scope."
+  }
+}

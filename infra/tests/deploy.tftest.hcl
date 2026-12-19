@@ -29,3 +29,26 @@ run "replay" {
     error_message = "Replay must stay isolated from polling."
   }
 }
+
+run "web_jwt" {
+  command = plan
+  variables {
+    prediction_mode  = "mathematical"
+    data_mode        = "replay"
+    enable_demo_tick = true
+    web_jwt = {
+      issuer   = "https://issuer.example.com"
+      audience = "fog-mode"
+      scope    = "fog:trips"
+    }
+  }
+  assert {
+    condition = alltrue([
+      for route, config in aws_apigatewayv2_route.routes :
+      route == "GET /health" ? config.authorization_type == "NONE" : (
+        config.authorization_type == "JWT" && toset(config.authorization_scopes) == toset(["fog:trips"])
+      )
+    ])
+    error_message = "Browser routes must require a scoped access token, except public health."
+  }
+}
