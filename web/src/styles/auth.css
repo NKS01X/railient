@@ -1,0 +1,129 @@
+.auth-shell {
+  min-height: 100vh;
+  display: grid;
+  place-items: center;
+  padding: 32px 16px;
+  background: linear-gradient(180deg, #e8f1ef 0, #f6f8f8 320px);
+}
+.auth-card {
+  width: min(440px, 100%);
+  background: white;
+  border: 1px solid var(--rule);
+  border-radius: 14px;
+  box-shadow:
+    0 2px 3px #132c3505,
+    0 14px 34px #132c3512;
+  padding: 34px 32px 30px;
+}
+.auth-brand {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  font-size: 23px;
+  font-weight: 750;
+  letter-spacing: -1px;
+  color: var(--ink);
+}
+.auth-brand svg {
+  color: var(--accent);
+}
+.auth-card h1 {
+  margin: 28px 0 6px;
+  font-size: 28px;
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: -0.6px;
+}
+.auth-lead {
+  color: var(--muted);
+}
+.auth-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  width: 100%;
+  margin-top: 24px;
+  padding: 11px 14px;
+  border-radius: 8px;
+  background: var(--accent);
+  color: white;
+  font-weight: 600;
+}
+.auth-btn:hover:not(:disabled) {
+  background: #054d46;
+  color: white;
+}
+.auth-btn:disabled {
+  opacity: 0.7;
+  cursor: wait;
+}
+.auth-hint {
+  margin-top: 12px;
+  text-align: center;
+  font-size: 13px;
+  color: var(--muted);
+}
+.auth-error {
+  margin-top: 18px;
+  padding: 10px 12px;
+  border: 1px solid #f0c9cc;
+  border-radius: 8px;
+  background: #fbeff0;
+  color: #ab3038;
+  font-size: 14px;
+}
+.auth-points {
+  display: grid;
+  gap: 12px;
+  margin: 26px 0 0;
+  padding: 20px 0 0;
+  border-top: 1px solid var(--rule);
+  list-style: none;
+}
+.auth-points li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 14px;
+  color: var(--muted);
+}
+.auth-points svg {
+  flex: none;
+  width: 17px;
+  height: 17px;
+  color: var(--accent);
+}
+.auth-status {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 28px;
+  color: var(--muted);
+}
+.auth-spinner {
+  width: 18px;
+  height: 18px;
+  border: 2px solid #cfdadb;
+  border-top-color: var(--accent);
+  border-radius: 50%;
+  animation: auth-spin 0.8s linear infinite;
+}
+@keyframes auth-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .auth-spinner {
+    animation-duration: 2.4s;
+  }
+}
+@media (max-width: 480px) {
+  .auth-card {
+    padding: 26px 20px 24px;
+  }
+  .auth-card h1 {
+    font-size: 24px;
+  }
+}
