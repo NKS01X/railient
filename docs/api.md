@@ -24,9 +24,27 @@ Example request (seed fixture, not a verified live schedule):
 }
 ```
 
-`date` is the first boarding date in Asia/Kolkata. `leg2.date` is optional; if omitted the API tries the interchange arrival date, then the following day when necessary. The connection must depart strictly after scheduled first arrival and within 24 hours. Origin dates are computed from the zero-based day offsets in the curated timetable seed. The API verifies route stop order, passenger train type and available run flags.
+`date` is the first boarding date in Asia/Kolkata. `leg2.date` is optional; if omitted the API tries the interchange arrival date, then the following day when necessary. The connection must depart strictly after scheduled first arrival and within 24 hours. Origin dates are computed from the zero-based day offsets in the timetable selected for each leg. The API verifies route stop order, passenger train type and available run flags.
 
 The stored trip exposes `id`, `leg1_no`, `leg2_no`, `interchange_code`, `leg1_start_date`, `leg2_start_date`, `sched_arr_1_epoch`, `sched_dep_2_epoch`, `leg2_sched_arr_epoch`, `transfer_pref`, `alert_state`, `alert_seq`, `last_risk_payload`, and `alert_history`. Epochs are UTC seconds derived from IST times. Until evaluation is available, `last_risk_payload` is null: initial `SAFE` is a state machine default, not verified safety. UI must show pending evaluation, not 0% risk.
+
+## How the API validates a trip
+
+The API checks each leg independently. The boarding station must have one departure and the destination must have one arrival. The departure stop must come first in the stop sequence.
+
+| Schedule available | Validation source |
+| --- | --- |
+| NTES schedule with valid stops | Live schedule and applicable calendar checks |
+| NTES schedule with missing, ambiguous or reversed stops | DynamoDB `TRAIN#<number>` / `META` record, including its operating days and stored exceptions |
+| No NTES schedule, or replay mode | DynamoDB metadata first, then the bundled seed if metadata is absent |
+
+A valid live route that does not run on the requested date still fails validation. Parcel trains and inconsistent overnight times also fail. The stop-order retry does not override those checks.
+
+### Troubleshooting `invalid stop order`
+
+For a `400` response, use the train number in the error to identify the affected leg. Check the station codes, direction, stop sequence and arrival or departure fields. If the live stops fail, the API needs a valid stored metadata record for that leg. The bundled seed alone cannot rescue a conflicting live schedule.
+
+For an existing AWS deployment, verify that the [trip API Lambda](../backend/handlers/trip_service.py) includes the fallback change. See the [backend deployment guide](../infra/README.md) before applying changes.
 
 ## Authentication
 

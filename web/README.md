@@ -11,12 +11,14 @@ React + Vite + TypeScript frontend for **Railient**, providing real-time railway
 - **Lucide React** (icons)
 - **Axios** (centralized API client)
 
-## Setup & Local Development
+## Local development
+
+Use Node.js 24 and run these commands from the repository root.
 
 ```bash
 cd web
 cp .env.example .env
-npm install
+npm ci
 npm run dev
 ```
 
@@ -37,17 +39,18 @@ To use the backend replay controls, enable `data_mode = "replay"` and `enable_de
 ## Build & Typecheck
 
 ```bash
-npm run lint   # tsc --noEmit
+npm test       # Vitest
 npm run build  # tsc -b && vite build
 ```
 
-## Demo Walkthrough
+## Try a connection in mock mode
 
-1. Open the **Dashboard** (`/`) to see overview metrics, active trips, and the live connection monitor.
-2. Click **Create Trip** (`/trips/new`) to configure a two-leg journey on the `NDLS–CNB–LKO–BSB` corridor.
-3. Open **Replay Simulator** from the sidebar or top navbar (`DATA_MODE=replay`) to test:
-   - **Advance +15m Fog** (`SAFE` → `WATCH` → `AT_RISK` → `MISSED`)
-   - **Drop Next 3 Pings** (`STALE` data trust + `STALE_DATA` alert)
-   - **Change to Distant Platform** (updated transfer buffer `tau`)
-   - **Delay Leg 2 +40m** (extended transfer window / recovery)
-4. Inspect **Top 3 Fallback Services** and deduplicated **Alert History** (`/alerts`).
+1. Open **My trips** at `/`. Compare the arrival time, platform transfer time and departure time on each ticket. Times are in IST.
+2. Choose **Add trip** and submit the prefilled example with **Track connection**.
+3. Open **Demo mode** and choose **Advance +15m Fog**. Watch how the connection changes as the first train gets later. Try **Delay Leg 2 +40m** to see what happens when the second train also runs late.
+4. Return to **My trips**. Expand **Alternative trains** on a ticket or choose **Trip details** for the full journey. Open **Alerts** to review notifications.
+5. Choose **Reset demo** in the demo drawer to restart the scenario.
+
+## Deployment
+
+Vercel serves the app from `web/`. Changing `VITE_DATA_MODE` affects the browser only. Configure the backend separately using the [deployment guide](../infra/README.md#railient-on-vercel-and-cognito). A frontend deployment alone cannot update the trip validation code in Lambda.

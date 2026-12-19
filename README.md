@@ -4,7 +4,11 @@
 
 # Railient
 
-Railient is a railway connection-risk and recovery system for passengers changing trains in India. It combines timetable information, running-status observations and probabilistic delay estimates to identify connections that may be missed and rank alternative services.
+Railient helps passengers changing trains in India answer two questions. Will I have time to reach the next platform? If I miss my train, what can I take instead?
+
+[Open Railient](https://railient.vercel.app/) · [Run the demo](web/README.md) · [API reference](docs/api.md)
+
+Railient combines train schedules, running updates and estimated walking time to show how many minutes you may have to spare. It estimates the chance of missing a connection and ranks alternative trains.
 
 The core mathematical engine works without machine learning. An optional XGBoost quantile predictor supports seasonal inference and offline evaluation.
 
@@ -34,7 +38,8 @@ flowchart TD
     R --> S[Alert state machine]
     S --> F[Recovery ranking]
     S --> O[Alert outbox contract]
-    API[Trip API Lambda] --> DB[(DynamoDB)]
+    UI[Railient web app] --> API[Trip API Lambda]
+    API --> DB[(DynamoDB)]
     EB[EventBridge] --> W[Poller Lambda]
     W --> DB
     W --> D
@@ -69,7 +74,22 @@ compose.yaml      LocalStack configuration
 
 ## Getting started
 
-From the repository root, using Python 3.12 for the backend:
+### Try the web app
+
+With Node.js 24 and npm installed, run the following commands.
+
+```bash
+git clone https://github.com/NKS01X/railient.git
+cd railient/web
+npm ci
+npm run dev
+```
+
+Open [localhost:5173](http://localhost:5173). Local development uses sample trips by default. Choose **Demo mode** to simulate delays without AWS credentials.
+
+### Run the backend offline
+
+From the repository root, use Python 3.12.
 
 ```bash
 python3.12 -m venv .venv
@@ -87,6 +107,7 @@ For optional training, use a separate environment compatible with the pinned pac
 
 ## Documentation
 
+- [Web setup and demo](web/README.md)
 - [Backend guide](backend/README.md)
 - [Architecture](docs/architecture.md)
 - [HTTP API contract](docs/api.md)
@@ -101,6 +122,7 @@ With Python 3.12, pip, Terraform 1.7+ and a recent AWS CLI v2 installed, run fro
 
 ```bash
 aws login --region ap-south-1
+python3.12 -m scripts.deploy plan
 python3.12 -m scripts.deploy
 ```
 
