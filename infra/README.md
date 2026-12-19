@@ -1,4 +1,4 @@
-# Deploy the Fog Mode backend
+# Deploy the Railient backend
 
 Install Python 3.12 with pip, Terraform 1.7+ and a recent AWS CLI v2 with `aws login` support. Use an account that can manage the resources below, pass the Lambda execution roles and seed DynamoDB. From the repository root run these commands.
 

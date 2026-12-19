@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it } from 'vitest'
 import { mockApi } from '../mockApi'
 
-describe('Fog Mode End-to-End QA Scenarios', () => {
+describe('Railient End-to-End QA Scenarios', () => {
   const tripId = 'trp_demo_ndls_cnb_bsb'
 
   beforeEach(async () => {

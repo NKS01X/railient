@@ -40,7 +40,7 @@ export const CreateTripForm: React.FC = () => {
   const [leg2Train, setLeg2Train] = useState(mock ? '13238' : '')
 
   const [transferPref, setTransferPref] = useState<TransferPref>('luggage')
-  const [notificationTarget, setNotificationTarget] = useState('passenger@fogmode.in')
+  const [notificationTarget, setNotificationTarget] = useState('passenger@example.com')
 
   const [submitting, setSubmitting] = useState(false)
   const [submitError, setSubmitError] = useState<string | null>(null)

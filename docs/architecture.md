@@ -1,6 +1,6 @@
 # System architecture
 
-Fog Mode has two independent execution paths: offline domain replay and the AWS monitoring runtime.
+Railient has two independent execution paths: offline domain replay and the AWS monitoring runtime.
 
 ## Offline domain path
 

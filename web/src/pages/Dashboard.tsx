@@ -39,7 +39,7 @@ function Trip({ trip }: { trip: TripRecord }) {
           <CalendarDays />
           {date}
         </span>
-        {r ? <StatusBadge status={trip.alert_state} /> : 'Awaiting update'}
+        {r ? <StatusBadge status={trip.alert_state} /> : <span className="pending">Awaiting update</span>}
         <button
           aria-label="Remove trip"
           title="Remove trip"
@@ -122,7 +122,7 @@ export function Dashboard() {
   const { trips, loading, error, refreshTrips } = useFogMode()
   return (
     <>
-      <div className="page-heading">
+      <div className="page-heading panorama">
         <h1>My trips</h1>
         <Link to="/trips/new">
           <Plus />
@@ -131,7 +131,7 @@ export function Dashboard() {
       </div>
       <div className="toolbar">
         <h2>
-          Connections ({trips.length})
+          Connections <span className="count">{trips.length}</span>
         </h2>
         <small>All times in IST</small>
         <button disabled={loading} onClick={() => void refreshTrips()}>
@@ -144,7 +144,7 @@ export function Dashboard() {
         <Trip key={trip.id} trip={trip} />
       ))}
       {!trips.length && !error && (
-        <p role="status">
+        <p className="empty" role="status">
           {loading ? 'Loading trips…' : 'Add your first trip to track a connection.'}
         </p>
       )}

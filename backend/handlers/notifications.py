@@ -17,14 +17,14 @@ def publish(sns, trip, payload, sequence):
         "risk": payload,
     }
     text = (
-        f"Fog Mode: {notice['state']} at {notice['interchange']}\n"
+        f"Railient: {notice['state']} at {notice['interchange']}\n"
         f"Train {trip['leg1_no']} → {trip['leg2_no']}\n"
         f"Miss probability: {payload.get('p_miss', 'unknown')}\n"
         f"Details: {json.dumps(payload, ensure_ascii=False)}"
     )
     return sns.publish(
         TopicArn=topic,
-        Subject=f"Fog Mode: {notice['state']}",
+        Subject=f"Railient: {notice['state']}",
         MessageStructure="json",
         Message=json.dumps(
             {

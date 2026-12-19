@@ -2,9 +2,9 @@
   <img src="docs/assets/railient.webp" alt="Railient honey badger mascot" width="220" />
 </p>
 
-# Fog Mode
+# Railient
 
-Fog Mode is a railway connection-risk and recovery system for passengers changing trains in India. It combines timetable information, running-status observations and probabilistic delay estimates to identify connections that may be missed and rank alternative services.
+Railient is a railway connection-risk and recovery system for passengers changing trains in India. It combines timetable information, running-status observations and probabilistic delay estimates to identify connections that may be missed and rank alternative services.
 
 The core mathematical engine works without machine learning. An optional XGBoost quantile predictor supports seasonal inference and offline evaluation.
 

@@ -1,6 +1,6 @@
 import React, { useState } from 'react'
 import { Link, NavLink } from 'react-router-dom'
-import { Bell, Settings, TrainFront, PlayCircle, Route } from 'lucide-react'
+import { Bell, Settings, PlayCircle, Route } from 'lucide-react'
 import { ReplayDrawer } from '../replay/ReplayDrawer'
 import { useFogMode } from '../../context/FogModeContext'
 import { apiClient } from '../../services/api'
@@ -14,8 +14,8 @@ export const AppLayout: React.FC<{ children: React.ReactNode }> = ({ children })
       <header className="mast">
         <div className="wrap">
           <Link className="brand" to="/">
-            <TrainFront size={33} strokeWidth={2.3} />
-            Fog Mode
+            <img src="/mark.svg" alt="" width="36" />
+            Railient
           </Link>
           <nav>
             <NavLink to="/">

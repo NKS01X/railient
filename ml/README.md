@@ -1,6 +1,6 @@
 # Quantile delay prediction
 
-Fog Mode uses the mathematical risk engine by default. The optional XGBoost predictor estimates the 10th, 50th and 90th percentiles of **additional arrival delay in minutes** from a reported stop to the target. A negative value means the train recovers time. The engine adds these estimates to the current delay.
+Railient uses the mathematical risk engine by default. The optional XGBoost predictor estimates the 10th, 50th and 90th percentiles of **additional arrival delay in minutes** from a reported stop to the target. A negative value means the train recovers time. The engine adds these estimates to the current delay.
 
 ## Run the bundled model offline
 

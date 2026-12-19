@@ -333,7 +333,7 @@ function createSeedTrips(): { trips: TripRecord[]; replayStates: Record<string, 
     sched_dep_2_epoch: toEpoch(date1, 745), // 12:25 IST (62m buffer)
     leg2_sched_arr_epoch: toEpoch(date1, 1080),
     transfer_pref: 'luggage',
-    notification_target: 'passenger@fogmode.in',
+    notification_target: 'passenger@example.com',
     active_flag: true,
     alert_state: 'SAFE',
     alert_seq: 0,

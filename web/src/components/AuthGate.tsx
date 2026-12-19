@@ -1,6 +1,6 @@
 import { useEffect, useState, type ReactNode } from 'react'
 import type { User } from 'oidc-client-ts'
-import { Bell, Clock, LogIn, Route, TrainFront } from 'lucide-react'
+import { Bell, Clock, LogIn, Route } from 'lucide-react'
 import { apiClient, setAccessToken } from '../services/api'
 import { authManager, restoreSession, signIn } from '../services/auth'
 import '../styles/auth.css'
@@ -51,8 +51,8 @@ function AccountGate({ children }: { children: ReactNode }) {
     <main className="auth-shell">
       <section className="auth-card" aria-label="Sign in">
         <div className="auth-brand">
-          <TrainFront size={33} strokeWidth={2.3} />
-          <span>Fog Mode</span>
+          <img src="/mark.svg" alt="" width="36" />
+          <span>Railient</span>
         </div>
         {checking ? (
           <div className="auth-status" role="status">
@@ -61,10 +61,9 @@ function AccountGate({ children }: { children: ReactNode }) {
           </div>
         ) : (
           <>
-            <h1>Welcome back</h1>
+            <h1>Track your connection</h1>
             <p className="auth-lead">
-              Sign in to track your train connections and get warned before a fog delay costs you a
-              change.
+              See how much time you’ll have to change trains, even when the first one runs late.
             </p>
             {error && (
               <p className="auth-error" role="alert">
@@ -84,13 +83,13 @@ function AccountGate({ children }: { children: ReactNode }) {
               }}
             >
               <LogIn size={17} />
-              {redirecting ? 'Opening sign-in…' : 'Continue to sign in'}
+              {redirecting ? 'Opening sign-in…' : 'Sign in'}
             </button>
-            <p className="auth-hint">New here? You can create an account on the next screen.</p>
+            <p className="auth-hint">New to Railient? Create an account on the next screen.</p>
             <ul className="auth-points">
               <li>
                 <Route />
-                Track both trains of a connection in one place
+                Check both trains at a glance
               </li>
               <li>
                 <Bell />
@@ -98,7 +97,7 @@ function AccountGate({ children }: { children: ReactNode }) {
               </li>
               <li>
                 <Clock />
-                See fallback trains if you miss it
+                Find another train if you miss yours
               </li>
             </ul>
           </>

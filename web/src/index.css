@@ -1,15 +1,15 @@
 @import 'tailwindcss';
 :root {
-  --ink: #172f38;
-  --accent: #08685f;
-  --muted: #576c74;
-  --rule: #dce4e5;
+  --ink: #193539;
+  --accent: #a63912;
+  --muted: #586563;
+  --rule: #dfdfd6;
 }
 body {
-  background: #f6f8f8;
+  background: #f8f7f2;
   color: var(--ink);
   font:
-    15px/1.5 Inter,
+    15px/1.5 "Manrope Variable",
     Arial,
     sans-serif;
 }
@@ -99,7 +99,7 @@ nav svg,
 }
 .demo:hover,
 .toolbar button:hover {
-  background: #eff6f4;
+  background: #fff1e3;
 }
 main.wrap {
   padding: 32px 0 60px;
@@ -124,7 +124,7 @@ main.wrap {
   font-weight: 600;
 }
 .page-heading a:hover {
-  background: #054d46;
+  background: #852909;
 }
 .page-heading svg {
   width: 17px;
@@ -385,4 +385,85 @@ details[open] summary svg {
 }
 .MISSED strong {
   color: #ab3038;
+}
+
+@theme {
+  --color-teal-50: #fff4e9;
+  --color-teal-100: #ffe6cd;
+  --color-teal-500: #d55b24;
+  --color-teal-700: #a63912;
+  --color-teal-800: #97310f;
+  --color-teal-900: #752807;
+  --color-slate-900: #193539;
+  --color-slate-200: #dfdfd6;
+}
+:focus-visible { outline: 3px solid #167a85; outline-offset: 3px }
+.brand, .auth-brand { font-size: 26px; font-weight: 850; letter-spacing: -1.3px }
+.mast { background: #fffefa }
+.panorama {
+  background: linear-gradient(90deg, #ffe8c6 36%, transparent 59%),
+    url('/ghats.svg') right center / auto 100% no-repeat, #ffe8c6;
+  border-radius: 18px;
+  padding: 0 4.5%;
+  height: clamp(202px, 22vw, 260px);
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 22px;
+}
+.panorama h1 {
+  font: 500 clamp(46px, 5vw, 68px)/1 Georgia, serif;
+  letter-spacing: -.055em;
+}
+.panorama a {
+  background: var(--ink);
+  padding: 12px 22px;
+  border-radius: 10px;
+  transition: background .2s;
+}
+.panorama a:hover { background: #9c3615; color: white }
+.count { color: var(--muted); font-size: .8em; margin-left: .25em }
+.ticket, .empty { box-shadow: 0 4px 12px #283b3610 }
+.ticketTop { background: #fffefa; border-radius: 14px 14px 0 0 }
+.ticketTop h3 svg { color: #c35322 }
+.ticketBottom { border-top-style: dashed }
+.times strong { font-variant-numeric: tabular-nums; font-weight: 800 }
+.pending { font-size: 12px; color: var(--muted) }
+.empty { padding: 44px 12px; text-align: center; border: 1px dashed #b7b9af; border-radius: 14px }
+main.wrap > div:not(.panorama) h1 {
+  font: 500 clamp(34px,4vw,48px)/1.12 Georgia, serif;
+  letter-spacing: -.045em;
+}
+form label { font-weight: 650 }
+form input:focus, form select:focus { box-shadow: 0 0 0 3px #da783225 }
+@media (max-width: 930px) {
+  .panorama {
+    background-size: 100% 100%, auto 100%, auto;
+    background-position: center, right center, center;
+  }
+}
+@media (max-width: 680px) {
+  .panorama {
+    height: 205px;
+    padding: 20px;
+    justify-content: flex-start;
+    gap: 14px;
+    background: linear-gradient(180deg,#f5ca9c 10%,transparent 54%),
+      url('/ghats.svg') 72% bottom / auto 155px no-repeat, #f5ca9c;
+  }
+  .panorama h1 { font-size: 39px }
+  .panorama a { font-size: 13px; padding: 9px 13px }
+  .journey section { min-width: 0; overflow-wrap: anywhere }
+  .toolbar { gap: 6px }
+  .toolbar button { margin-left: auto }
+}
+.ticketTop .whitespace-nowrap::before {
+  content: '';
+  display: inline-block;
+  width: .52em;
+  height: .52em;
+  background: currentColor;
+  border-radius: 50%;
+  vertical-align: .12em;
+  margin-right: .5em;
 }

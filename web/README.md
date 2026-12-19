@@ -1,6 +1,6 @@
-# Fog Mode Web Dashboard
+# Railient Web Dashboard
 
-React + Vite + TypeScript frontend for **Fog Mode**, providing real-time railway connection risk monitoring, trip creation, fallback service ranking, replay simulation, and alert history.
+React + Vite + TypeScript frontend for **Railient**, providing real-time railway connection risk monitoring, trip creation, fallback service ranking, replay simulation, and alert history.
 
 ## Tech Stack
 
