@@ -10,16 +10,16 @@ export const CreateTrip: React.FC = () => {
         <div>
           <Link
             to="/"
-            className="inline-flex items-center gap-1.5 text-xs font-medium text-slate-400 hover:text-sky-300 transition-colors"
+            className="inline-flex items-center gap-1.5 text-xs font-medium text-slate-600 hover:text-teal-800 transition-colors"
           >
             <ArrowLeft className="h-3.5 w-3.5" />
-            Back to Dashboard
+            My trips
           </Link>
-          <h1 className="mt-2 text-2xl font-bold tracking-tight text-white">
-            Create Connecting Journey
+          <h1 className="mt-2 text-2xl font-bold tracking-tight text-slate-900">
+            Add trip
           </h1>
-          <p className="mt-1 text-sm text-slate-400">
-            Configure your two-leg rail itinerary and transfer profile for continuous fog risk monitoring.
+          <p className="mt-1 text-sm text-slate-600">
+            Choose both trains and tell us how much time you need to change platforms.
           </p>
         </div>
       </div>

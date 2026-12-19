@@ -1,77 +1,156 @@
-import React, { useState } from 'react'
 import { Link } from 'react-router-dom'
-import { AlertCircle, Plus, RefreshCw } from 'lucide-react'
-import { AlertHistoryPanel } from '../components/alerts/AlertHistoryPanel'
-import { ActiveTripsList } from '../components/dashboard/ActiveTripsList'
-import { OverviewCards } from '../components/dashboard/OverviewCards'
+import {
+  ArrowRight,
+  CalendarDays,
+  ChevronDown,
+  Footprints,
+  Plus,
+  RefreshCw,
+  Trash2,
+} from 'lucide-react'
+import { Scenery } from '../components/Scenery'
 import { FallbackServiceCards } from '../components/monitoring/FallbackServiceCards'
-import { LiveTripCard } from '../components/monitoring/LiveTripCard'
+import { StatusBadge } from '../components/ui/StatusBadge'
 import { useFogMode } from '../context/FogModeContext'
+import { formatIstTime } from '../utils/time'
+import type { TripRecord } from '../types/trip'
 
-export const Dashboard: React.FC = () => {
-  const { trips, selectedTrip, loading, error, refreshTrips } = useFogMode()
-  const [focusedId, setFocusedId] = useState<string | undefined>(undefined)
-
-  const activeTrip =
-    trips.find((t) => t.id === focusedId) ?? selectedTrip ?? trips[0] ?? null
-
+function Trip({ trip }: { trip: TripRecord }) {
+  const { stations, deleteTrip } = useFogMode()
+  const station = (code: string) => stations.find((s) => s.station_code === code)?.name ?? code
+  const city = (code: string) => station(code).replace(/ (Junction|Charbagh NR)$/, '')
+  const r = trip.last_risk_payload
+  const spare = Math.round(r?.slack_median_min ?? 0)
+  const date = new Date(trip.leg1_start_date + 'T12:00:00').toLocaleDateString('en-GB', {
+    day: 'numeric',
+    month: 'short',
+    year: 'numeric',
+  })
+  const closed = ['CONNECTED', 'CANCELLED', 'STALE'].includes(trip.alert_state)
+  const arrival = r?.leg1.expected_time ?? trip.sched_arr_1_epoch
+  const departure = r?.leg2.expected_time ?? trip.sched_dep_2_epoch
+  const day = (t: number) => Math.floor((t + 19800) / 86400)
   return (
-    <div className="space-y-6">
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-        <div>
-          <h1 className="text-2xl font-bold tracking-tight text-white">
-            Will I miss my connecting train?
-          </h1>
-          <p className="mt-1 text-sm text-slate-400">
-            Real-time winter fog delay propagation, transfer slack, and fallback recovery.
-          </p>
-        </div>
-
-        <div className="flex items-center gap-2.5">
-          <button
-            type="button"
-            onClick={() => void refreshTrips()}
-            className="inline-flex items-center gap-1.5 rounded-xl border border-slate-700 bg-slate-900 px-3.5 py-2 text-xs font-semibold text-slate-200 hover:bg-slate-800 transition-colors"
-          >
-            <RefreshCw className={`h-3.5 w-3.5 ${loading ? 'animate-spin' : ''}`} />
-            Refresh
-          </button>
-          <Link
-            to="/trips/new"
-            className="inline-flex items-center gap-1.5 rounded-xl bg-sky-500 px-4 py-2 text-xs font-semibold text-slate-950 hover:bg-sky-400 transition-colors"
-          >
-            <Plus className="h-4 w-4" />
-            Create Trip
-          </Link>
-        </div>
+    <article className="ticket">
+      <div className="ticketTop">
+        <h3>
+          {city(trip.leg1_src_code)} <ArrowRight /> {city(trip.leg2_dest_code)}
+        </h3>
+        <span className="date">
+          <CalendarDays />
+          {date}
+        </span>
+        {r ? <StatusBadge status={trip.alert_state} /> : 'Awaiting update'}
+        <button
+          aria-label="Remove trip"
+          title="Remove trip"
+          onClick={() => {
+            if (window.confirm(`Stop tracking this trip via ${station(trip.interchange_code)}?`))
+              void deleteTrip(trip.id)
+          }}
+        >
+          <Trash2 />
+        </button>
       </div>
-
-      {error && (
-        <div className="flex items-center gap-2.5 rounded-xl border border-rose-500/40 bg-rose-500/10 p-4 text-sm text-rose-200">
-          <AlertCircle className="h-5 w-5 text-rose-400 shrink-0" />
-          <span>{error}</span>
-        </div>
-      )}
-
-      <OverviewCards />
-
-      <ActiveTripsList
-        selectedId={activeTrip?.id}
-        onSelectTrip={(id) => setFocusedId(id)}
-      />
-
-      {activeTrip && (
-        <>
-          <LiveTripCard trip={activeTrip} />
+      <div className="journey">
+        <section>
+          <p>Change at</p>
+          <strong>{station(trip.interchange_code)}</strong>
+          <p>
+            Train {trip.leg1_no} → {trip.leg2_no}
+          </p>
+        </section>
+        <section className="times">
+          <div>
+            <p>Arrival</p>
+            <strong>{formatIstTime(arrival)}</strong>
+            <p>Platform {r?.transfer.from_platform ?? '—'}</p>
+          </div>
+          <div className="walk">
+            <Footprints />
+            {r ? Math.round(r.tau_min) + ' min' : '—'} transfer
+          </div>
+          <div>
+            <p>Departure</p>
+            <strong>
+              {formatIstTime(departure)}
+              {day(departure) > day(arrival) && <sup> +{day(departure) - day(arrival)}</sup>}
+            </strong>
+            <p>Platform {r?.transfer.to_platform ?? '—'}</p>
+          </div>
+        </section>
+        <section className={'outlook ' + trip.alert_state}>
+          {r && !closed && (trip.alert_state !== 'MISSED' || spare < 0) ? (
+            <>
+              <p>After transfer</p>
+              <strong>
+                {Math.abs(spare)} min {spare < 0 ? 'short' : 'to spare'}
+              </strong>
+              <p>
+                {trip.alert_state === 'MISSED'
+                  ? 'Check alternative trains'
+                  : `${Math.round(r.p_miss * 100)}% chance of missing train`}
+              </p>
+            </>
+          ) : (
+            <p>
+              {r?.terminal_reason ||
+                (r ? 'Check trip details for updates.' : 'Showing scheduled times.')}
+            </p>
+          )}
+        </section>
+      </div>
+      <div className="ticketBottom">
+        <Link to={'/trips/' + trip.id}>
+          Trip details <ArrowRight />
+        </Link>
+        <details>
+          <summary>
+            Alternative trains <ChevronDown />
+          </summary>
           <FallbackServiceCards
-            fallbacks={activeTrip.last_risk_payload?.fallbacks}
-            interchangeCode={activeTrip.interchange_code}
-            destCode={activeTrip.leg2_dest_code}
+            fallbacks={r?.fallbacks}
+            interchangeCode={trip.interchange_code}
+            destCode={trip.leg2_dest_code}
           />
-        </>
-      )}
+        </details>
+      </div>
+    </article>
+  )
+}
 
-      <AlertHistoryPanel limit={5} />
-    </div>
+export function Dashboard() {
+  const { trips, loading, error, refreshTrips } = useFogMode()
+  return (
+    <>
+      <div className="hero">
+        <Scenery />
+        <h1>My trips</h1>
+        <p>Check your train connections and find later departures.</p>
+        <Link to="/trips/new">
+          <Plus />
+          Add trip
+        </Link>
+      </div>
+      <div className="toolbar">
+        <h2>
+          Connections <span>{trips.length}</span>
+        </h2>
+        <small>All times in IST</small>
+        <button disabled={loading} onClick={() => void refreshTrips()}>
+          <RefreshCw className={loading ? 'animate-spin' : ''} />
+          Refresh
+        </button>
+      </div>
+      {error && <p role="alert">{error}</p>}
+      {trips.map((trip) => (
+        <Trip key={trip.id} trip={trip} />
+      ))}
+      {!trips.length && !error && (
+        <p role="status">
+          {loading ? 'Loading trips…' : 'Add your first trip to track a connection.'}
+        </p>
+      )}
+    </>
   )
 }
