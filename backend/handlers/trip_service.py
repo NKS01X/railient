@@ -9,6 +9,16 @@ class InvalidTrip(ValueError):
     pass
 
 
+def _leg_stops(train, src, dst):
+    if train.train_type.upper() == 'PEXP':
+        raise InvalidTrip('parcel trains are not passenger services')
+    starts = [s for s in train.stops if s.station_code == src and s.dep_min is not None]
+    ends = [s for s in train.stops if s.station_code == dst and s.arr_min is not None]
+    if len(starts) != 1 or len(ends) != 1 or starts[0].seq >= ends[0].seq:
+        return None
+    return starts[0], ends[0]
+
+
 def resolve_leg(timetables, leg, boarding_date):
     try:
         number = str(leg['train_no']).strip()
@@ -20,13 +30,17 @@ def resolve_leg(timetables, leg, boarding_date):
     train = timetables.get_train(number)
     if train is None:
         raise InvalidTrip(f'timetable not available for {number}')
-    if train.train_type.upper() == 'PEXP':
-        raise InvalidTrip('parcel trains are not passenger services')
-    starts = [s for s in train.stops if s.station_code == src and s.dep_min is not None]
-    ends = [s for s in train.stops if s.station_code == dst and s.arr_min is not None]
-    if len(starts) != 1 or len(ends) != 1 or starts[0].seq >= ends[0].seq:
+    stops = _leg_stops(train, src, dst)
+    if stops is None:
+        stored = getattr(timetables, 'stored_timetable', None)
+        if stored is not None:
+            train = stored.get_train(number)
+            if train is not None:
+                stops = _leg_stops(train, src, dst)
+                timetables = stored
+    if stops is None:
         raise InvalidTrip(f'invalid stop order for {number}')
-    a, b = starts[0], ends[0]
+    a, b = stops
     origin = boarding_date - timedelta(days=a.day_offset)
     base = datetime.combine(origin, time(), tzinfo=IST)
     dep, arr = (int((base + timedelta(minutes=m)).timestamp()) for m in (a.dep_min, b.arr_min))

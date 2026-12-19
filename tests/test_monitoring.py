@@ -360,3 +360,33 @@ def test_private_sns_suppresses_other_owners_and_existing_queue(deps):
     assert repo.save_evaluation(trip, {}, notice=item)
     assert deliver(deps, item, NOW, send, test_owner="jwt:test#operator") == 1
     send.assert_called_once()
+
+
+@pytest.mark.parametrize("number", ["12582", "12226"])
+def test_live_stop_fallback(deps, number):
+    from datetime import date
+    from backend.core.types import TrainMeta, TrainStop
+    from backend.handlers import runtime
+    from backend.handlers.trip_service import InvalidTrip, resolve_leg
+
+    table = deps["state"].table
+    stored = TrainMeta(number, "Test", "EXP", (True,) * 7, (
+        TrainStop("AAA", 1, None, 60, 0),
+        TrainStop("BBB", 2, 120, None, 0),
+    ))
+    table.put_item(Item=dict(PK=f"TRAIN#{number}", SK="META", **stored.to_dict()))
+    live = Mock()
+    service = runtime.TimetableService(live)
+    service.stored_timetable = runtime.DynamoTimetableRepo(table=table)
+    leg = dict(train_no=number, src_code="AAA", dst_code="BBB")
+    day = date(2026, 12, 19)
+    live.get_train.return_value = TrainMeta(number, "Test", "EXP", (True,) * 7, ())
+    assert resolve_leg(service, leg, day)["origin"] == day.isoformat()
+    live.runs_on.assert_not_called()
+    with pytest.raises(InvalidTrip, match="invalid stop order"):
+        resolve_leg(service, dict(leg, dst_code="CCC"), day)
+    live.get_train.return_value = stored
+    live.runs_on.return_value.runs = False
+    live.runs_on.return_value.reason = "no live service"
+    with pytest.raises(InvalidTrip, match="no live service"):
+        resolve_leg(service, leg, day)

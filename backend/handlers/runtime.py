@@ -62,6 +62,9 @@ def dependencies():
     mode = os.getenv("DATA_MODE", "ntes")
     repo = SeedFallbackRepo(table)
     service = TimetableService(repo, [NTESRouteSource()] if mode == "ntes" else [])
+    if mode == "ntes":
+        # Keep stop and operating-day checks on the same DynamoDB source.
+        service.stored_timetable = DynamoTimetableRepo(table=table)
     return dict(
         schedule=repo.schedule,
         trips=TripsRepo(resource.Table(os.environ["TRIPS_TABLE"])),

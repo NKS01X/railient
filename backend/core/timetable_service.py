@@ -179,6 +179,7 @@ class TimetableService:
         clock: Callable[[], float] = time.time,
         sleeper: Callable[[float], None] = time.sleep,
     ) -> None:
+        self.stored_timetable: TimetableRepo | None = None
         self._repo = repo
         self._route_sources = list(route_sources) if route_sources is not None else []
         self._config = config
