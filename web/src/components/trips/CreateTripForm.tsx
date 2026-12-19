@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from 'react'
+import React, { useEffect, useMemo, useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import {
   AlertCircle,
@@ -22,18 +22,22 @@ import { SearchableSelect, type SelectOption } from '../ui/SearchableSelect'
 
 export const CreateTripForm: React.FC = () => {
   const navigate = useNavigate()
-  const { stations, createTrip } = useFogMode()
+  const { stations, createTrip, apiMode } = useFogMode()
+  const mock = apiMode === 'mock'
+  const trainQueryVersion = useRef(0)
 
   const [trains, setTrains] = useState<TrainSearchResult[]>([])
-  const [date, setDate] = useState('2026-12-19')
+  const [date, setDate] = useState(() =>
+    mock ? '2026-12-19' : new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Kolkata' }).format()
+  )
 
   const [leg1Src, setLeg1Src] = useState('NDLS')
   const [leg1Dst, setLeg1Dst] = useState('CNB')
-  const [leg1Train, setLeg1Train] = useState('12004')
+  const [leg1Train, setLeg1Train] = useState(mock ? '12004' : '')
 
   const [leg2Src, setLeg2Src] = useState('CNB')
   const [leg2Dst, setLeg2Dst] = useState('BSB')
-  const [leg2Train, setLeg2Train] = useState('13238')
+  const [leg2Train, setLeg2Train] = useState(mock ? '13238' : '')
 
   const [transferPref, setTransferPref] = useState<TransferPref>('luggage')
   const [notificationTarget, setNotificationTarget] = useState('passenger@fogmode.in')
@@ -43,6 +47,7 @@ export const CreateTripForm: React.FC = () => {
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({})
 
   useEffect(() => {
+    if (!mock) return
     let active = true
     apiClient
       .searchTrains('')
@@ -55,15 +60,23 @@ export const CreateTripForm: React.FC = () => {
     return () => {
       active = false
     }
-  }, [])
+  }, [mock])
 
   const handleTrainQuery = (q: string) => {
-    if (q.trim().length >= 3 || apiClient.isMockMode()) {
-      apiClient
-        .searchTrains(q)
-        .then((res) => setTrains(res.results))
-        .catch(() => {})
-    }
+    const version = ++trainQueryVersion.current
+    if (q.trim().length < 3 && !mock) return
+    apiClient.searchTrains(q).then(({ results }) => {
+      if (version !== trainQueryVersion.current) return
+      setTrains((previous) => {
+        const selected = previous.filter((train) =>
+          [leg1Train, leg2Train].includes(train.train_no) &&
+          !results.some((result) => result.train_no === train.train_no)
+        )
+        return [...selected, ...results]
+      })
+    }).catch(() => {
+      // Preserve the train selections when search is unavailable.
+    })
   }
 
   const stationOptions: SelectOption[] = useMemo(
@@ -100,7 +113,7 @@ export const CreateTripForm: React.FC = () => {
     if (!leg2Src) errs.leg2Src = 'Source station is required'
     if (!leg2Dst) errs.leg2Dst = 'Destination station is required'
     if (!leg2Train) errs.leg2Train = 'Leg 2 train is required'
-    if (!notificationTarget.trim()) errs.notificationTarget = 'Notification target is required'
+    if (mock && !notificationTarget.trim()) errs.notificationTarget = 'Notification target is required'
 
     if (leg1Src && leg1Dst && leg1Src === leg1Dst) {
       errs.leg1Dst = 'Leg 1 destination cannot equal source'
@@ -139,7 +152,7 @@ export const CreateTripForm: React.FC = () => {
           dst_code: leg2Dst,
         },
         transfer_pref: transferPref,
-        notification_target: notificationTarget.trim(),
+        ...(mock ? { notification_target: notificationTarget.trim() } : {}),
       })
       navigate(`/trips/${created.id}`)
     } catch (err) {
@@ -193,24 +206,26 @@ export const CreateTripForm: React.FC = () => {
               )}
             </div>
 
-            <div>
-              <label className="mb-1.5 block text-xs font-medium text-slate-300">
-                Notification Target
-              </label>
-              <div className="relative">
-                <Bell className="pointer-events-none absolute left-3 top-3 h-4 w-4 text-slate-500" />
-                <input
-                  type="text"
-                  value={notificationTarget}
-                  onChange={(e) => setNotificationTarget(e.target.value)}
-                  placeholder="Email or +91 phone"
-                  className="w-full rounded-xl border border-slate-700/80 bg-slate-950/70 pl-9 pr-3.5 py-2.5 text-sm text-white placeholder-slate-500 focus:border-sky-500 focus:outline-none"
-                />
+            {mock && (
+              <div>
+                <label className="mb-1.5 block text-xs font-medium text-slate-300">
+                  Notification Target
+                </label>
+                <div className="relative">
+                  <Bell className="pointer-events-none absolute left-3 top-3 h-4 w-4 text-slate-500" />
+                  <input
+                    type="text"
+                    value={notificationTarget}
+                    onChange={(e) => setNotificationTarget(e.target.value)}
+                    placeholder="Email or +91 phone"
+                    className="w-full rounded-xl border border-slate-700/80 bg-slate-950/70 pl-9 pr-3.5 py-2.5 text-sm text-white placeholder-slate-500 focus:border-sky-500 focus:outline-none"
+                  />
+                </div>
+                {fieldErrors.notificationTarget && (
+                  <p className="mt-1 text-xs text-rose-400">{fieldErrors.notificationTarget}</p>
+                )}
               </div>
-              {fieldErrors.notificationTarget && (
-                <p className="mt-1 text-xs text-rose-400">{fieldErrors.notificationTarget}</p>
-              )}
-            </div>
+            )}
           </div>
 
           <div className="mt-5">
@@ -244,7 +259,7 @@ export const CreateTripForm: React.FC = () => {
           </div>
         </Card>
 
-        <Card className="p-5 sm:p-6">
+        <Card className="relative p-5 focus-within:z-10 sm:p-6">
           <div className="flex items-center gap-2.5 border-b border-slate-800 pb-4">
             <Train className="h-5 w-5 text-emerald-400" />
             <div>
@@ -287,7 +302,7 @@ export const CreateTripForm: React.FC = () => {
           </div>
         </Card>
 
-        <Card className="p-5 sm:p-6">
+        <Card className="relative p-5 focus-within:z-10 sm:p-6">
           <div className="flex items-center gap-2.5 border-b border-slate-800 pb-4">
             <Train className="h-5 w-5 text-amber-400" />
             <div>
@@ -378,12 +393,14 @@ export const CreateTripForm: React.FC = () => {
                 <span>Transfer Profile</span>
                 <span className="capitalize font-medium text-slate-200">{transferPref}</span>
               </div>
-              <div className="flex justify-between text-slate-400">
-                <span>Alerts To</span>
-                <span className="font-medium text-slate-200 truncate max-w-[160px]">
-                  {notificationTarget || '—'}
-                </span>
-              </div>
+              {mock && (
+                <div className="flex justify-between text-slate-400">
+                  <span>Alerts To</span>
+                  <span className="font-medium text-slate-200 truncate max-w-[160px]">
+                    {notificationTarget || '—'}
+                  </span>
+                </div>
+              )}
             </div>
 
             <button

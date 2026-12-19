@@ -1,3 +1,4 @@
+import type { ReplayTickResponse } from '../types/trip'
 import type { DataTrust, PublicTripStatus } from '../types/risk'
 
 export interface StatusStyle {
@@ -92,4 +93,11 @@ export const TRUST_STYLES: Record<
     badgeClass: 'bg-rose-500/20 text-rose-300 border-rose-500/40',
     isStale: true,
   },
+}
+
+export function replayStatus({ state, evaluation }: ReplayTickResponse): PublicTripStatus {
+  if (state.status === 'CANCEL_REPORTED') return 'WATCH'
+  if (state.status === 'LIKELY_MISS') return 'AT_RISK'
+  if (state.status === 'SAFE' && evaluation.data_trust === 'STALE') return 'STALE'
+  return state.status
 }

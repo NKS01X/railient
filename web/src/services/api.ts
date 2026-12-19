@@ -14,6 +14,12 @@ const BASE_URL = (import.meta.env.VITE_API_BASE_URL as string | undefined) || ''
 const DEFAULT_MODE: ApiMode =
   import.meta.env.VITE_USE_MOCK === 'false' && BASE_URL ? 'live' : 'mock'
 
+let accessToken = ''
+
+export function setAccessToken(token: string): void {
+  accessToken = token.trim()
+}
+
 const MODE_STORAGE_KEY = 'fog_mode_api_mode'
 
 export function getStoredApiMode(): ApiMode {
@@ -43,8 +49,25 @@ const http = axios.create({
   },
 })
 
+http.interceptors.request.use((config) => {
+  if (config.url === '/health') return config
+  if (!accessToken) throw new ApiError('Enter your API access token in Settings.', 401)
+
+  const endpoint = new URL(http.getUri(config), window.location.origin)
+  const local = ['localhost', '127.0.0.1', '[::1]'].includes(endpoint.hostname)
+  if (endpoint.protocol !== 'https:' && !(endpoint.protocol === 'http:' && local)) {
+    throw new ApiError('The API must use HTTPS to receive an access token.')
+  }
+  config.headers.set('Authorization', `Bearer ${accessToken}`)
+  return config
+})
+
 function normalizeAxiosError(err: unknown): ApiError {
+  if (err instanceof ApiError) return err
   if (err instanceof AxiosError) {
+    if (err.response?.status === 401 || err.response?.status === 403) {
+      return new ApiError('Access denied. Check your API access token in Settings.', err.response.status)
+    }
     const serverMsg =
       typeof err.response?.data === 'object' && err.response?.data !== null
         ? (err.response.data as { error?: string }).error
@@ -88,14 +111,7 @@ export const apiClient = {
   },
 
   async getStations(): Promise<StationMeta[]> {
-    if (this.isMockMode()) return mockApi.getStations()
-    try {
-      const { data } = await http.get('/meta/stations')
-      return data.stations ?? data
-    } catch {
-      // Fallback to static corridor station tiers if backend /meta/stations is not implemented
-      return mockApi.getStations()
-    }
+    return mockApi.getStations() // Station metadata is bundled with the web app.
   },
 
   async listTrips(): Promise<TripRecord[]> {

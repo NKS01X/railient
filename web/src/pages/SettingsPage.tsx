@@ -1,11 +1,12 @@
-import React from 'react'
+import React, { useState } from 'react'
 import { Database, Radio, Server } from 'lucide-react'
 import { Card } from '../components/ui/Card'
 import { useFogMode } from '../context/FogModeContext'
 import { apiClient } from '../services/api'
 
 export const SettingsPage: React.FC = () => {
-  const { apiMode, switchApiMode, livePolling, setLivePolling, dataMode } = useFogMode()
+  const { apiMode, switchApiMode, connectBackend, livePolling, setLivePolling, dataMode, loading, error } = useFogMode()
+  const [token, setToken] = useState('')
   const hasLiveUrl = apiClient.hasLiveBaseUrl()
 
   return (
@@ -49,7 +50,9 @@ export const SettingsPage: React.FC = () => {
               <button
                 type="button"
                 disabled={!hasLiveUrl}
-                onClick={() => switchApiMode('live')}
+                onClick={() => {
+                  if (apiMode !== 'live') switchApiMode('live')
+                }}
                 className={`rounded-xl border p-4 text-left transition-all disabled:opacity-50 disabled:cursor-not-allowed ${
                   apiMode === 'live' && hasLiveUrl
                     ? 'border-emerald-500/60 bg-emerald-500/15 text-white'
@@ -69,6 +72,30 @@ export const SettingsPage: React.FC = () => {
             </div>
           </div>
         </div>
+
+        {apiMode === 'live' && hasLiveUrl && (
+          <form className="space-y-2 border-t border-slate-800 pt-4" onSubmit={(event) => {
+            event.preventDefault()
+            connectBackend(token)
+            setToken('')
+          }}>
+            <label htmlFor="api-token" className="block text-sm font-medium text-white">API access token</label>
+            <input
+              id="api-token"
+              className="w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-white"
+              type="password"
+              autoComplete="off"
+              value={token}
+              onChange={(event) => setToken(event.target.value)}
+              required
+            />
+            <button type="submit" className="rounded-lg bg-sky-500 px-4 py-2 text-sm font-semibold text-slate-950">
+              Connect
+            </button>
+            {loading && <p role="status" className="text-xs text-slate-300">Connecting…</p>}
+            {error && <p role="alert" className="text-xs text-rose-200">{error}</p>}
+          </form>
+        )}
 
         <div className="border-t border-slate-800 pt-4 flex items-center justify-between">
           <div>

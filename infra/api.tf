@@ -15,15 +15,27 @@ resource "aws_apigatewayv2_integration" "lambda" {
   payload_format_version = "2.0"
   timeout_milliseconds   = 29000
 }
+resource "aws_apigatewayv2_authorizer" "web" {
+  count            = var.web_jwt == null ? 0 : 1
+  api_id           = aws_apigatewayv2_api.http.id
+  authorizer_type  = "JWT"
+  identity_sources = ["$request.header.Authorization"]
+  name             = "fog-mode-web"
+  jwt_configuration {
+    audience = [var.web_jwt.audience]
+    issuer   = var.web_jwt.issuer
+  }
+}
 resource "aws_apigatewayv2_route" "routes" {
   for_each = toset(concat([
     "GET /health", "GET /meta/trains", "POST /trips", "GET /trips", "GET /trips/{id}", "DELETE /trips/{id}", "POST /trips/{id}/outcome"
   ], var.enable_demo_tick && var.data_mode == "replay" ? ["POST /demo/tick"] : []))
-  api_id    = aws_apigatewayv2_api.http.id
-  route_key = each.key
-  target    = "integrations/${aws_apigatewayv2_integration.lambda.id}"
-  # AWS_IAM by default: requests must be SigV4-signed. No unauthenticated trip listing.
-  authorization_type = each.key == "GET /health" ? "NONE" : "AWS_IAM"
+  api_id               = aws_apigatewayv2_api.http.id
+  route_key            = each.key
+  target               = "integrations/${aws_apigatewayv2_integration.lambda.id}"
+  authorization_type   = each.key == "GET /health" ? "NONE" : var.web_jwt == null ? "AWS_IAM" : "JWT"
+  authorizer_id        = each.key == "GET /health" ? null : one(aws_apigatewayv2_authorizer.web[*].id)
+  authorization_scopes = each.key == "GET /health" || var.web_jwt == null ? null : [var.web_jwt.scope]
 }
 resource "aws_apigatewayv2_stage" "default" {
   api_id      = aws_apigatewayv2_api.http.id

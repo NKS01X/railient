@@ -1,13 +1,15 @@
-import React, { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react'
-import { apiClient, getStoredApiMode, setStoredApiMode, type ApiMode } from '../services/api'
+import React, { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react'
+import { apiClient, getStoredApiMode, setAccessToken, setStoredApiMode, type ApiMode } from '../services/api'
 import type { AlertHistoryEntry } from '../types/alert'
 import type { StationMeta } from '../types/train'
 import type {
   CreateTripRequest,
   ReplayEventLogItem,
   ReplayTickRequest,
+  ReplayTickResponse,
   TripRecord,
 } from '../types/trip'
+import { replayStatus } from '../utils/status'
 import { formatIstTime } from '../utils/time'
 
 export interface DeduplicatedAlert extends AlertHistoryEntry {
@@ -26,6 +28,7 @@ interface FogModeContextValue {
   dataMode: string
   livePolling: boolean
   setLivePolling: (v: boolean) => void
+  connectBackend: (token: string) => void
   switchApiMode: (mode: ApiMode) => void
   refreshTrips: () => Promise<void>
   refreshTrip: (id: string) => Promise<void>
@@ -35,6 +38,7 @@ interface FogModeContextValue {
   replayLoading: boolean
   replayError: string | null
   replayTimeline: ReplayEventLogItem[]
+  replayResult: ReplayTickResponse | null
   alerts: DeduplicatedAlert[]
 }
 
@@ -55,28 +59,36 @@ export const FogModeProvider: React.FC<{ children: React.ReactNode }> = ({ child
   const [replayError, setReplayError] = useState<string | null>(null)
   const [replayTimeline, setReplayTimeline] = useState<ReplayEventLogItem[]>([])
 
+  const [replayResult, setReplayResult] = useState<ReplayTickResponse | null>(null)
+  const [connectionVersion, setConnectionVersion] = useState(0)
+  const connection = useRef(0)
+
   const refreshTrips = useCallback(async () => {
+    const version = connection.current
     try {
       setError(null)
-      const [list, stationList, health] = await Promise.all([
-        apiClient.listTrips(),
-        apiClient.getStations(),
-        apiClient.getHealth().catch(() => ({ status: 'ok', data_mode: 'replay', scope: 'fallback' })),
-      ])
+      const health = await apiClient.getHealth()
+      if (version !== connection.current) return
+      setDataMode(health.data_mode)
+      const [list, stationList] = await Promise.all([apiClient.listTrips(), apiClient.getStations()])
+      if (version !== connection.current) return
       setTrips(list)
       setStations(stationList)
-      if (health.data_mode) setDataMode(health.data_mode)
-      setSelectedTripId((prev) => prev ?? list[0]?.id ?? null)
+      setSelectedTripId((prev) => list.some((trip) => trip.id === prev) ? prev : list[0]?.id ?? null)
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Failed to load trips')
+      if (version === connection.current) {
+        setError(err instanceof Error ? err.message : 'Failed to load trips')
+      }
     } finally {
-      setLoading(false)
+      if (version === connection.current) setLoading(false)
     }
   }, [])
 
   const refreshTrip = useCallback(async (id: string) => {
+    const version = connection.current
     try {
       const updated = await apiClient.getTrip(id)
+      if (version !== connection.current) return
       setTrips((prev) => {
         const idx = prev.findIndex((t) => t.id === id)
         if (idx === -1) return [updated, ...prev]
@@ -86,13 +98,15 @@ export const FogModeProvider: React.FC<{ children: React.ReactNode }> = ({ child
       })
       setSelectedTripId(id)
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Failed to load trip details')
+      if (version === connection.current) {
+        setError(err instanceof Error ? err.message : 'Failed to load trip details')
+      }
     }
   }, [])
 
   useEffect(() => {
     void refreshTrips()
-  }, [refreshTrips, apiMode])
+  }, [refreshTrips, apiMode, connectionVersion])
 
   useEffect(() => {
     if (!livePolling) return
@@ -102,11 +116,30 @@ export const FogModeProvider: React.FC<{ children: React.ReactNode }> = ({ child
     return () => window.clearInterval(timer)
   }, [livePolling, refreshTrips])
 
+  const resetConnection = useCallback(() => {
+    connection.current += 1
+    setConnectionVersion(connection.current)
+    setLoading(true)
+    setTrips([])
+    setStations([])
+    setSelectedTripId(null)
+    setReplayTimeline([])
+    setReplayResult(null)
+    setReplayError(null)
+    setReplayLoading(false)
+  }, [])
+
   const switchApiMode = useCallback((mode: ApiMode) => {
+    if (mode === 'mock') setAccessToken('')
+    resetConnection()
     setStoredApiMode(mode)
     setApiMode(mode)
-    setLoading(true)
-  }, [])
+  }, [resetConnection])
+
+  const connectBackend = useCallback((token: string) => {
+    setAccessToken(token)
+    switchApiMode('live')
+  }, [switchApiMode])
 
   const createTrip = useCallback(async (req: CreateTripRequest) => {
     const created = await apiClient.createTrip(req)
@@ -123,15 +156,22 @@ export const FogModeProvider: React.FC<{ children: React.ReactNode }> = ({ child
 
   const runReplayAction = useCallback(
     async (req: ReplayTickRequest) => {
+      const version = connection.current
       setReplayLoading(true)
       setReplayError(null)
       try {
         const targetId = req.trip_id ?? selectedTripId ?? trips[0]?.id
         const prevTrip = trips.find((t) => t.id === targetId)
-        const prevState = prevTrip?.alert_state ?? 'SAFE'
+        const mock = apiClient.isMockMode()
+        const prevState = mock
+          ? prevTrip?.alert_state ?? 'SAFE'
+          : replayResult ? replayStatus(replayResult) : 'SAFE'
 
-        const res = await apiClient.demoTick({ ...req, trip_id: targetId })
-        await refreshTrips()
+        const res = await apiClient.demoTick(mock ? { ...req, trip_id: targetId } : req)
+        if (version !== connection.current) return
+        if (mock) await refreshTrips()
+        if (version !== connection.current) return
+        setReplayResult(res)
 
         if (req.action === 'reset') {
           setReplayTimeline([])
@@ -143,15 +183,6 @@ export const FogModeProvider: React.FC<{ children: React.ReactNode }> = ({ child
             delay_leg2: `Delay Leg 2 +${req.minutes ?? 40}m`,
             cancel_leg2: 'Cancel Leg 2',
           }
-          const nextPublicState =
-            res.evaluation.data_trust === 'STALE' && res.state.status === 'SAFE'
-              ? 'STALE'
-              : res.state.status === 'CANCEL_REPORTED'
-                ? 'WATCH'
-                : res.state.status === 'LIKELY_MISS'
-                  ? 'AT_RISK'
-                  : (res.state.status as typeof prevState)
-
           setReplayTimeline((prev) => [
             {
               id: `${res.now}-${res.minute}-${prev.length}`,
@@ -159,19 +190,21 @@ export const FogModeProvider: React.FC<{ children: React.ReactNode }> = ({ child
               timestampIst: formatIstTime(res.now),
               actionLabel: actionLabels[req.action] ?? req.action,
               previousState: prevState,
-              newState: nextPublicState,
+              newState: replayStatus(res),
               headline: res.headline,
             },
             ...prev,
           ])
         }
       } catch (err) {
-        setReplayError(err instanceof Error ? err.message : 'Replay tick failed')
+        if (version === connection.current) {
+          setReplayError(err instanceof Error ? err.message : 'Replay tick failed')
+        }
       } finally {
-        setReplayLoading(false)
+        if (version === connection.current) setReplayLoading(false)
       }
     },
-    [refreshTrips, selectedTripId, trips]
+    [refreshTrips, replayResult, selectedTripId, trips]
   )
 
   const selectedTrip = useMemo(
@@ -213,6 +246,7 @@ export const FogModeProvider: React.FC<{ children: React.ReactNode }> = ({ child
         livePolling,
         setLivePolling,
         switchApiMode,
+        connectBackend,
         refreshTrips,
         refreshTrip,
         createTrip,
@@ -221,6 +255,7 @@ export const FogModeProvider: React.FC<{ children: React.ReactNode }> = ({ child
         replayLoading,
         replayError,
         replayTimeline,
+        replayResult,
         alerts,
       }}
     >

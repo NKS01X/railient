@@ -13,6 +13,8 @@ import {
   X,
 } from 'lucide-react'
 import { useFogMode } from '../../context/FogModeContext'
+import { replayStatus } from '../../utils/status'
+import { formatMinutes } from '../../utils/time'
 import { StatusBadge } from '../ui/StatusBadge'
 
 interface ReplayDrawerProps {
@@ -23,6 +25,8 @@ interface ReplayDrawerProps {
 export const ReplayDrawer: React.FC<ReplayDrawerProps> = ({ open, onClose }) => {
   const {
     selectedTrip,
+    apiMode,
+    replayResult,
     dataMode,
     runReplayAction,
     replayLoading,
@@ -32,6 +36,8 @@ export const ReplayDrawer: React.FC<ReplayDrawerProps> = ({ open, onClose }) => 
 
   if (!open) return null
 
+  const backendReplay = apiMode === 'live'
+  const needsTrip = !backendReplay && !selectedTrip
   const isReplayEnabled = dataMode === 'replay'
 
   const controls = [
@@ -108,7 +114,7 @@ export const ReplayDrawer: React.FC<ReplayDrawerProps> = ({ open, onClose }) => 
             </div>
           )}
 
-          {selectedTrip && (
+          {!backendReplay && selectedTrip && (
             <div className="rounded-xl border border-slate-800 bg-slate-900/60 p-3.5">
               <div className="flex items-center justify-between">
                 <span className="text-xs font-medium text-slate-400">Active Target Trip</span>
@@ -122,6 +128,26 @@ export const ReplayDrawer: React.FC<ReplayDrawerProps> = ({ open, onClose }) => 
                 {selectedTrip.leg1_no} → {selectedTrip.leg2_no}
               </div>
             </div>
+          )}
+
+          {backendReplay && replayResult && (
+            <section aria-label="Replay risk" className="space-y-2 rounded-xl border border-slate-800 bg-slate-900/60 p-3.5">
+              <div className="flex items-center justify-between">
+                <h3 className="text-sm font-semibold text-white">Scenario risk</h3>
+                <StatusBadge status={replayStatus(replayResult)} size="sm" />
+              </div>
+              <p className="text-xs text-slate-300">{replayResult.headline}</p>
+              <dl className="grid grid-cols-2 gap-2 text-xs text-slate-300">
+                <div>
+                  <dt>Miss probability</dt>
+                  <dd className="font-semibold text-white">{Math.round(replayResult.evaluation.p_miss * 100)}%</dd>
+                </div>
+                <div>
+                  <dt>Transfer slack</dt>
+                  <dd className="font-semibold text-white">{formatMinutes(replayResult.evaluation.slack_expected_min, true)}</dd>
+                </div>
+              </dl>
+            </section>
           )}
 
           {replayError && (
@@ -150,7 +176,7 @@ export const ReplayDrawer: React.FC<ReplayDrawerProps> = ({ open, onClose }) => 
                 <button
                   key={ctrl.label}
                   type="button"
-                  disabled={!isReplayEnabled || replayLoading || !selectedTrip}
+                  disabled={!isReplayEnabled || replayLoading || needsTrip}
                   onClick={() => void ctrl.onClick()}
                   className={`flex w-full items-start gap-3 rounded-xl border p-3.5 text-left transition-all disabled:opacity-50 disabled:cursor-not-allowed ${ctrl.color}`}
                 >
@@ -165,7 +191,7 @@ export const ReplayDrawer: React.FC<ReplayDrawerProps> = ({ open, onClose }) => 
 
             <button
               type="button"
-              disabled={!isReplayEnabled || replayLoading || !selectedTrip}
+              disabled={!isReplayEnabled || replayLoading || needsTrip}
               onClick={() => void runReplayAction({ action: 'reset', scenario: 'demo_story' })}
               className="flex w-full items-center justify-center gap-2 rounded-xl border border-slate-700 bg-slate-900 px-3.5 py-2.5 text-xs font-semibold text-slate-300 hover:bg-slate-800 hover:text-white disabled:opacity-50 transition-colors"
             >
