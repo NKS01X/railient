@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useRef, useState } from 'react'
+import React, { useMemo, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import {
   AlertCircle,
@@ -14,9 +14,8 @@ import {
   Users,
 } from 'lucide-react'
 import { useFogMode } from '../../context/FogModeContext'
-import { apiClient } from '../../services/api'
+import { useTrainSearch } from './useTrainSearch'
 import type { TransferPref } from '../../types/risk'
-import type { TrainSearchResult } from '../../types/train'
 import { Card } from '../ui/Card'
 import { SearchableSelect, type SelectOption } from '../ui/SearchableSelect'
 
@@ -24,9 +23,6 @@ export const CreateTripForm: React.FC = () => {
   const navigate = useNavigate()
   const { stations, createTrip, apiMode } = useFogMode()
   const mock = apiMode === 'mock'
-  const trainQueryVersion = useRef(0)
-
-  const [trains, setTrains] = useState<TrainSearchResult[]>([])
   const [date, setDate] = useState(() =>
     mock ? '2026-12-19' : new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Kolkata' }).format()
   )
@@ -35,7 +31,7 @@ export const CreateTripForm: React.FC = () => {
   const [leg1Dst, setLeg1Dst] = useState('CNB')
   const [leg1Train, setLeg1Train] = useState(mock ? '12004' : '')
 
-  const [leg2Src, setLeg2Src] = useState('CNB')
+  const leg2Src = leg1Dst
   const [leg2Dst, setLeg2Dst] = useState('BSB')
   const [leg2Train, setLeg2Train] = useState(mock ? '13238' : '')
 
@@ -46,38 +42,21 @@ export const CreateTripForm: React.FC = () => {
   const [submitError, setSubmitError] = useState<string | null>(null)
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({})
 
-  useEffect(() => {
-    if (!mock) return
-    let active = true
-    apiClient
-      .searchTrains('')
-      .then((res) => {
-        if (active) setTrains(res.results)
-      })
-      .catch(() => {
-        // Ignore initial search error; user can search again
-      })
-    return () => {
-      active = false
-    }
-  }, [mock])
+  const first = useTrainSearch(mock, leg1Src, leg1Dst, leg2Train, leg1Train)
+  const second = useTrainSearch(mock, leg2Src, leg2Dst, leg1Train, leg2Train)
 
-  const handleTrainQuery = (q: string) => {
-    const version = ++trainQueryVersion.current
-    if (q.trim().length < 3 && !mock) return
-    apiClient.searchTrains(q).then(({ results }) => {
-      if (version !== trainQueryVersion.current) return
-      setTrains((previous) => {
-        const selected = previous.filter((train) =>
-          [leg1Train, leg2Train].includes(train.train_no) &&
-          !results.some((result) => result.train_no === train.train_no)
-        )
-        return [...selected, ...results]
-      })
-    }).catch(() => {
-      // Preserve the train selections when search is unavailable.
-    })
+  const changeRoute = (from: string, via: string, to: string) => {
+    if (from === leg1Src && via === leg1Dst && to === leg2Dst) return
+    if (from !== leg1Src || via !== leg1Dst) setLeg1Train('')
+    if (via !== leg1Dst || to !== leg2Dst) setLeg2Train('')
+    setLeg1Src(from)
+    setLeg1Dst(via)
+    setLeg2Dst(to)
+    setSubmitError(null)
+    setFieldErrors({})
   }
+
+  const changeInterchange = (via: string) => changeRoute(leg1Src, via, leg2Dst)
 
   const stationOptions: SelectOption[] = useMemo(
     () =>
@@ -87,16 +66,6 @@ export const CreateTripForm: React.FC = () => {
         sublabel: `Tier ${s.tier} (${s.typical_transfer_min}m transfer)`,
       })),
     [stations]
-  )
-
-  const trainOptions: SelectOption[] = useMemo(
-    () =>
-      trains.map((t) => ({
-        value: t.train_no,
-        label: `${t.train_no} — ${t.name}`,
-        sublabel: t.train_type,
-      })),
-    [trains]
   )
 
   const interchangeStation = useMemo(
@@ -109,10 +78,14 @@ export const CreateTripForm: React.FC = () => {
     if (!date) errs.date = 'Journey date is required'
     if (!leg1Src) errs.leg1Src = 'Source station is required'
     if (!leg1Dst) errs.leg1Dst = 'Destination station is required'
-    if (!leg1Train) errs.leg1Train = 'Leg 1 train is required'
+    if (!first.options.some(option => option.value === leg1Train)) {
+      errs.leg1Train = `Choose a train from ${leg1Src} to ${leg1Dst}`
+    }
     if (!leg2Src) errs.leg2Src = 'Source station is required'
     if (!leg2Dst) errs.leg2Dst = 'Destination station is required'
-    if (!leg2Train) errs.leg2Train = 'Leg 2 train is required'
+    if (!second.options.some(option => option.value === leg2Train)) {
+      errs.leg2Train = `Choose a train from ${leg2Src} to ${leg2Dst}`
+    }
     if (mock && !notificationTarget.trim()) errs.notificationTarget = 'Notification target is required'
 
     if (leg1Src && leg1Dst && leg1Src === leg1Dst) {
@@ -120,9 +93,6 @@ export const CreateTripForm: React.FC = () => {
     }
     if (leg2Src && leg2Dst && leg2Src === leg2Dst) {
       errs.leg2Dst = 'Leg 2 destination cannot equal source'
-    }
-    if (leg1Dst && leg2Src && leg1Dst !== leg2Src) {
-      errs.leg2Src = `Must match Leg 1 destination (${leg1Dst})`
     }
     if (leg1Train && leg2Train && leg1Train === leg2Train) {
       errs.leg2Train = 'Leg 1 and Leg 2 cannot be the same train'
@@ -274,7 +244,7 @@ export const CreateTripForm: React.FC = () => {
               placeholder="Select origin"
               options={stationOptions}
               value={leg1Src}
-              onChange={setLeg1Src}
+              onChange={from => changeRoute(from, leg1Dst, leg2Dst)}
               error={fieldErrors.leg1Src}
             />
             <SearchableSelect
@@ -282,10 +252,7 @@ export const CreateTripForm: React.FC = () => {
               placeholder="Select interchange"
               options={stationOptions}
               value={leg1Dst}
-              onChange={(val) => {
-                setLeg1Dst(val)
-                setLeg2Src(val)
-              }}
+              onChange={changeInterchange}
               error={fieldErrors.leg1Dst}
             />
           </div>
@@ -293,10 +260,10 @@ export const CreateTripForm: React.FC = () => {
             <SearchableSelect
               label="First train"
               placeholder="Search by train number or name"
-              options={trainOptions}
+              key={leg1Src + ":" + leg1Dst}
+              {...first}
               value={leg1Train}
               onChange={setLeg1Train}
-              onQueryChange={handleTrainQuery}
               error={fieldErrors.leg1Train}
             />
           </div>
@@ -319,7 +286,7 @@ export const CreateTripForm: React.FC = () => {
               placeholder="Select interchange"
               options={stationOptions}
               value={leg2Src}
-              onChange={setLeg2Src}
+              onChange={changeInterchange}
               error={fieldErrors.leg2Src}
             />
             <SearchableSelect
@@ -327,7 +294,7 @@ export const CreateTripForm: React.FC = () => {
               placeholder="Select destination"
               options={stationOptions}
               value={leg2Dst}
-              onChange={setLeg2Dst}
+              onChange={to => changeRoute(leg1Src, leg1Dst, to)}
               error={fieldErrors.leg2Dst}
             />
           </div>
@@ -335,10 +302,10 @@ export const CreateTripForm: React.FC = () => {
             <SearchableSelect
               label="Connecting train"
               placeholder="Search by train number or name"
-              options={trainOptions}
+              key={leg2Src + ":" + leg2Dst}
+              {...second}
               value={leg2Train}
               onChange={setLeg2Train}
-              onQueryChange={handleTrainQuery}
               error={fieldErrors.leg2Train}
             />
           </div>

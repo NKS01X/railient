@@ -9,6 +9,7 @@ export interface SelectOption {
 
 interface SearchableSelectProps {
   label: string
+  emptyMessage?: string
   placeholder?: string
   options: SelectOption[]
   value: string
@@ -20,6 +21,7 @@ interface SearchableSelectProps {
 
 export const SearchableSelect: React.FC<SearchableSelectProps> = ({
   label,
+  emptyMessage = 'No matches found',
   placeholder = 'Search...',
   options,
   value,
@@ -97,7 +99,7 @@ export const SearchableSelect: React.FC<SearchableSelectProps> = ({
           </div>
           <div className="max-h-52 overflow-y-auto p-1">
             {filtered.length === 0 ? (
-              <div className="px-3 py-2.5 text-xs text-slate-600">No matches found</div>
+              <div className="px-3 py-2.5 text-xs text-slate-600">{emptyMessage}</div>
             ) : (
               filtered.map((opt) => (
                 <button
@@ -107,6 +109,7 @@ export const SearchableSelect: React.FC<SearchableSelectProps> = ({
                     onChange(opt.value)
                     setOpen(false)
                     setQuery('')
+                    onQueryChange?.('')
                   }}
                   className={`flex w-full items-center justify-between rounded-lg px-3 py-2 text-left text-xs transition-colors ${
                     opt.value === value
