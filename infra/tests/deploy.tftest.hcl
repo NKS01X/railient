@@ -8,6 +8,13 @@ mock_provider "aws" {
 run "safe_defaults" {
   command = plan
   assert {
+    condition = alltrue([
+      for instances in [keys(aws_iam_role.lambda), keys(aws_iam_role_policy_attachment.logs), keys(aws_iam_role_policy.data)] :
+      instances == ["api", "poller"]
+    ])
+    error_message = "Preserve the api and poller IAM addresses when recovering partial state."
+  }
+  assert {
     condition     = aws_cloudwatch_event_rule.poller.state == "DISABLED" && length(aws_lambda_layer_version.ml) == 2
     error_message = "Package the seasonal predictor without starting scheduled polling."
   }

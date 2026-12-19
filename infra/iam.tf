@@ -7,20 +7,21 @@ data "aws_iam_policy_document" "assume" {
     }
   }
 }
+# Use static handler keys so CLI imports work before IAM roles enter state.
 resource "aws_iam_role" "lambda" {
-  for_each           = toset(["api", "poller"])
+  for_each           = local.handlers
   name               = "${var.project}-${each.key}"
   assume_role_policy = data.aws_iam_policy_document.assume.json
 }
 resource "aws_iam_role_policy_attachment" "logs" {
-  for_each   = aws_iam_role.lambda
-  role       = each.value.name
+  for_each   = local.handlers
+  role       = aws_iam_role.lambda[each.key].name
   policy_arn = "arn:aws:iam::aws:policy/service-role/AWSLambdaBasicExecutionRole"
 }
 resource "aws_iam_role_policy" "data" {
-  for_each = aws_iam_role.lambda
+  for_each = local.handlers
   name     = "${var.project}-${each.key}-data"
-  role     = each.value.id
+  role     = aws_iam_role.lambda[each.key].id
   policy = jsonencode({
     Version = "2012-10-17"
     Statement = concat([
