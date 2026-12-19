@@ -22,10 +22,9 @@ export const TripDetails: React.FC = () => {
   if (!trip) {
     return (
       <Card className="p-8 text-center">
-        <h2 className="text-lg font-semibold text-slate-900">Trip not found</h2>
-        <p className="mt-1 text-sm text-slate-600">
-          {loading ? 'Loading trip…' : 'This trip may have been deleted or does not exist.'}
-        </p>
+        <h1 className="text-lg font-semibold text-slate-900">
+          {loading ? 'Loading trip…' : 'Trip not found'}
+        </h1>
         <Link
           to="/"
           className="mt-4 inline-flex items-center gap-2 rounded-xl bg-teal-700 px-4 py-2 text-xs font-semibold text-white"
@@ -71,7 +70,10 @@ export const TripDetails: React.FC = () => {
         destCode={trip.leg2_dest_code}
       />
 
-      <AlertHistoryPanel tripIdFilter={trip.id} />
+      <section aria-labelledby="trip-alerts">
+        <h2 id="trip-alerts" className="mb-3 text-base font-semibold text-slate-900">Alert history</h2>
+        <AlertHistoryPanel tripIdFilter={trip.id} />
+      </section>
     </div>
   )
 }

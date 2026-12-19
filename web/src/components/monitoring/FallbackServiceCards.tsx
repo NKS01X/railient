@@ -1,5 +1,5 @@
 import React from 'react'
-import { AlertOctagon, Award, Clock, TrainFront } from 'lucide-react'
+import { AlertOctagon, Clock } from 'lucide-react'
 import type { FallbackOption } from '../../types/trip'
 import { formatIstDateTime, formatMinutes } from '../../utils/time'
 import { Card } from '../ui/Card'
@@ -31,15 +31,9 @@ export const FallbackServiceCards: React.FC<FallbackServiceCardsProps> = ({
       </div>
 
       {topThree.length === 0 ? (
-        <div className="rounded-xl border border-dashed border-slate-200 bg-white p-8 text-center">
-          <TrainFront className="mx-auto h-8 w-8 text-slate-600" />
-          <p className="mt-2 text-sm font-medium text-slate-800">
-            No alternative connecting services found
-          </p>
-          <p className="mt-1 text-xs text-slate-600">
-            Check the station departure board for more options.
-          </p>
-        </div>
+        <p className="text-sm text-slate-600">
+          No alternatives found. Check the station departure board.
+        </p>
       ) : (
         <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
           {topThree.map((alt) => {
@@ -72,8 +66,7 @@ export const FallbackServiceCards: React.FC<FallbackServiceCardsProps> = ({
                     </div>
 
                     {isBest && !alt.cancelled && (
-                      <span className="inline-flex items-center gap-1 rounded-full border border-emerald-500/40 bg-emerald-500/20 px-2.5 py-0.5 text-[10px] font-bold uppercase text-emerald-800">
-                        <Award className="h-3 w-3" />
+                      <span className="text-xs font-semibold text-emerald-800">
                         Recommended
                       </span>
                     )}
@@ -82,7 +75,7 @@ export const FallbackServiceCards: React.FC<FallbackServiceCardsProps> = ({
                   {alt.cancelled && (
                     <div className="mt-3 flex items-center gap-2 rounded-lg border border-red-500/40 bg-red-500/15 px-2.5 py-1.5 text-xs font-medium text-red-800">
                       <AlertOctagon className="h-4 w-4 shrink-0" />
-                      <span>Cancelled — do not board</span>
+                      <span>Cancelled</span>
                     </div>
                   )}
 
