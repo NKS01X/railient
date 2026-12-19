@@ -1,32 +1,445 @@
-@import "tailwindcss";
-
-@layer base {
-  :root {
-    color-scheme: dark;
+@import 'tailwindcss';
+:root {
+  --ink: #172f38;
+  --accent: #08685f;
+  --muted: #576c74;
+  --rule: #dce4e5;
+}
+body {
+  background: #f6f8f8;
+  color: var(--ink);
+  font:
+    15px/1.5 Inter,
+    Arial,
+    sans-serif;
+}
+button,
+summary {
+  cursor: pointer;
+}
+button:hover,
+a:hover,
+summary:hover {
+  color: var(--accent);
+}
+.wrap {
+  width: min(1120px, 92%);
+  margin: auto;
+}
+.mast {
+  background: white;
+  border-bottom: 1px solid var(--rule);
+}
+.mast .wrap,
+nav,
+nav a,
+.brand,
+.demo,
+.hero a,
+.toolbar,
+.toolbar button,
+.ticketTop,
+.date,
+.ticket h3,
+.ticketBottom a,
+summary {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+.mast .wrap {
+  height: 74px;
+  gap: 7%;
+}
+.brand {
+  font-size: 23px;
+  font-weight: 750;
+  letter-spacing: -1px;
+}
+.brand svg,
+nav a.active,
+.ticketBottom a {
+  color: var(--accent);
+}
+nav {
+  height: 100%;
+  gap: 34px;
+}
+nav a,
+.demo,
+.toolbar button,
+.ticketBottom {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--muted);
+}
+nav a {
+  height: 100%;
+  border-bottom: 3px solid transparent;
+  padding-top: 3px;
+}
+nav a.active {
+  border-color: currentColor;
+}
+nav svg,
+.demo svg,
+.toolbar svg,
+.ticket svg {
+  width: 17px;
+  height: 17px;
+}
+.demo,
+.toolbar button {
+  margin-left: auto;
+  border: 1px solid #cfdadb;
+  background: white;
+  border-radius: 8px;
+  padding: 8px 14px;
+  color: var(--ink);
+}
+.demo:hover,
+.toolbar button:hover {
+  background: #eff6f4;
+}
+main.wrap {
+  padding: 32px 0 60px;
+}
+.hero {
+  position: relative;
+  isolation: isolate;
+  background: #e6efec;
+  border-radius: 16px;
+  padding: 32px 40px;
+  overflow: hidden;
+}
+.scene {
+  height: 100%;
+  position: absolute;
+  right: 0;
+  top: 0;
+  z-index: -1;
+}
+.hero h1 {
+  font-size: 42px;
+  font-weight: 700;
+  letter-spacing: -1.7px;
+  line-height: 1.2;
+}
+.hero p {
+  margin: 7px 0 24px;
+  color: #375359;
+  font-size: 16px;
+}
+.hero a {
+  background: var(--accent);
+  color: white;
+  padding: 11px 19px;
+  width: fit-content;
+  border-radius: 8px;
+  font-weight: 600;
+}
+.hero a:hover {
+  background: #054d46;
+}
+.hero svg:not(.scene) {
+  width: 19px;
+}
+.toolbar {
+  margin: 32px 0 16px;
+}
+.toolbar h2,
+.ticket h3 {
+  font-size: 21px;
+  font-weight: 650;
+  letter-spacing: -0.6px;
+}
+.toolbar span {
+  background: #e4ebeb;
+  border-radius: 6px;
+  padding: 3px 8px;
+  font-size: 14px;
+  vertical-align: middle;
+  margin-left: 4px;
+}
+.toolbar small {
+  margin-left: auto;
+  font-size: 13px;
+  color: var(--muted);
+}
+.toolbar button {
+  margin-left: 10px;
+}
+.ticket {
+  background: white;
+  border: 1px solid var(--rule);
+  border-radius: 14px;
+  box-shadow: 0 2px 3px #132c3505;
+  margin-bottom: 20px;
+}
+.ticketTop {
+  padding: 18px 26px;
+  gap: 18px;
+  border-bottom: 1px solid var(--rule);
+}
+.ticketTop button {
+  padding: 5px;
+  color: #71818a;
+}
+.ticketTop button:hover {
+  color: #ac3618;
+}
+.ticket h3 svg {
+  width: 22px;
+  height: 22px;
+  color: #708888;
+}
+.date {
+  margin-right: auto;
+  font-size: 14px;
+  color: var(--muted);
+}
+.journey {
+  display: grid;
+  grid-template-columns: 29% 43% 28%;
+  padding: 25px 0;
+}
+.journey section {
+  padding: 0 26px;
+  align-content: center;
+}
+.journey p,
+.walk {
+  font-size: 14px;
+  color: var(--muted);
+}
+.journey strong {
+  display: block;
+  font-size: 21px;
+  letter-spacing: -0.55px;
+  margin: 3px 0;
+}
+.times {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  border-inline: 1px solid var(--rule);
+}
+.times strong {
+  font-size: 25px;
+  line-height: 1.26;
+}
+.times div:last-child {
+  text-align: right;
+}
+.walk {
+  flex: 1;
+  text-align: center;
+  position: relative;
+  font-size: 13px;
+}
+.walk:before {
+  content: '';
+  position: absolute;
+  top: 12px;
+  left: 0;
+  right: 0;
+  border-top: 1px dashed #88a4a4;
+}
+.walk svg {
+  margin: 0 auto 5px;
+  position: relative;
+  background: white;
+  width: 36px;
+  height: 24px;
+  color: var(--accent);
+}
+.SAFE strong {
+  color: #087552;
+}
+.WATCH strong,
+.AT_RISK strong {
+  color: #ac490c;
+}
+.ticketBottom {
+  position: relative;
+  border-top: 1px solid var(--rule);
+}
+.ticketBottom a {
+  position: absolute;
+  right: 26px;
+  top: 15px;
+}
+summary {
+  list-style: none;
+  padding: 15px 26px;
+  width: fit-content;
+  color: var(--ink);
+}
+details[open] summary svg {
+  transform: rotate(180deg);
+}
+.ticket details > div {
+  box-shadow: none;
+  border: 0;
+}
+@media (max-width: 1080px) {
+  .scene {
+    right: -50px;
+    mask-image: linear-gradient(to right, transparent 23%, black 55%);
   }
-
-  body {
-    font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-    background: radial-gradient(circle at top right, #0f172a 0%, #070b14 55%, #04070d 100%);
-    min-height: 100vh;
+  .hero p {
+    max-width: 320px;
+  }
+  .journey section {
+    padding: 0 16px;
+  }
+  .journey {
+    grid-template-columns: 27% 45% 28%;
   }
 }
-
-/* Custom subtle scrollbars for dark SaaS feel */
-::-webkit-scrollbar {
-  width: 6px;
-  height: 6px;
+@media (max-width: 850px) {
+  .mast .wrap {
+    gap: 4%;
+  }
+  nav {
+    gap: 16px;
+  }
+  .scene {
+    right: -90px;
+    mask-image: linear-gradient(to right, transparent 44%, black 70%);
+  }
+  .journey {
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+    padding: 18px 0;
+  }
+  .times {
+    grid-row: 2;
+    grid-column: 1/-1;
+    border: 0;
+  }
+  .outlook {
+    text-align: right;
+  }
+  .ticketTop {
+    flex-wrap: wrap;
+    gap: 10px;
+    padding: 16px;
+  }
+  .date {
+    order: 4;
+    width: 100%;
+  }
+  .ticket h3 {
+    margin-right: auto;
+  }
 }
-
-::-webkit-scrollbar-track {
-  background: rgba(15, 23, 42, 0.4);
+@media (max-width: 680px) {
+  .mast .wrap {
+    flex-wrap: wrap;
+    height: auto;
+    padding-top: 15px;
+  }
+  nav {
+    order: 3;
+    width: 100%;
+    height: 52px;
+    justify-content: space-around;
+  }
+  nav a,
+  .demo,
+  .toolbar button,
+  .ticketBottom {
+    font-size: 13px;
+    gap: 6px;
+  }
+  main.wrap {
+    padding-top: 18px;
+  }
+  .hero {
+    padding: 20px;
+  }
+  .hero h1 {
+    font-size: 32px;
+  }
+  .hero p {
+    font-size: 14px;
+    max-width: 200px;
+    margin-bottom: 15px;
+  }
+  .hero a {
+    font-size: 14px;
+    padding: 8px 12px;
+  }
+  .scene {
+    height: 125px;
+    top: auto;
+    bottom: 0;
+    right: -10px;
+    mask-image:
+      linear-gradient(transparent, black 40%), linear-gradient(to right, transparent 42%, black 80%);
+    mask-composite: intersect;
+  }
+  .toolbar {
+    margin: 20px 0 12px;
+    flex-wrap: wrap;
+  }
+  .toolbar small {
+    font-size: 11px;
+  }
+  .toolbar button,
+  .demo {
+    padding: 7px;
+  }
+  .toolbar h2,
+  .ticket h3 {
+    font-size: 17px;
+  }
+  .ticket h3 {
+    width: 100%;
+  }
+  .date {
+    order: 0;
+    width: auto;
+  }
+  .ticketTop {
+    gap: 6px;
+  }
+  .journey strong {
+    font-size: 17px;
+  }
+  .journey p,
+  .date,
+  .walk {
+    font-size: 12px;
+  }
+  .journey {
+    gap: 14px 0;
+  }
+  .times strong {
+    font-size: 22px;
+  }
+  summary {
+    padding-inline: 15px;
+  }
+  .ticketBottom a {
+    right: 15px;
+  }
 }
-
-::-webkit-scrollbar-thumb {
-  background: rgba(71, 85, 105, 0.6);
-  border-radius: 9999px;
+@media (max-width: 390px) {
+  .toolbar small {
+    order: 3;
+    width: 100%;
+  }
+  .toolbar button {
+    margin-left: auto;
+  }
+  .ticketBottom a,
+  summary {
+    font-size: 12px;
+  }
 }
-
-::-webkit-scrollbar-thumb:hover {
-  background: rgba(100, 116, 139, 0.8);
+.MISSED strong {
+  color: #ab3038;
 }

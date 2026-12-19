@@ -164,73 +164,73 @@ export const CreateTripForm: React.FC = () => {
 
   const prefOptions: { value: TransferPref; label: string; desc: string; icon: React.ElementType }[] = [
     { value: 'solo', label: 'Solo', desc: 'Fastest walking pace', icon: User },
-    { value: 'luggage', label: 'Luggage', desc: '+7m buffer for bags', icon: Briefcase },
-    { value: 'family', label: 'Family', desc: '+12m step-free buffer', icon: Users },
+    { value: 'luggage', label: 'Luggage', desc: '7 extra minutes for bags', icon: Briefcase },
+    { value: 'family', label: 'Family', desc: '12 extra minutes for step-free access', icon: Users },
   ]
 
   return (
     <form onSubmit={handleSubmit} className="grid grid-cols-1 gap-6 lg:grid-cols-3">
       <div className="space-y-6 lg:col-span-2">
         {submitError && (
-          <div className="flex items-start gap-3 rounded-xl border border-rose-500/40 bg-rose-500/10 p-4 text-sm text-rose-200">
-            <AlertCircle className="h-5 w-5 text-rose-400 shrink-0 mt-0.5" />
+          <div className="flex items-start gap-3 rounded-xl border border-rose-500/40 bg-rose-500/10 p-4 text-sm text-rose-800">
+            <AlertCircle className="h-5 w-5 text-rose-800 shrink-0 mt-0.5" />
             <div>
               <p className="font-semibold">Could not create trip</p>
-              <p className="text-xs text-rose-300 mt-0.5">{submitError}</p>
+              <p className="text-xs text-rose-800 mt-0.5">{submitError}</p>
             </div>
           </div>
         )}
 
         <Card className="p-5 sm:p-6">
-          <div className="flex items-center gap-2.5 border-b border-slate-800 pb-4">
-            <Calendar className="h-5 w-5 text-sky-400" />
+          <div className="flex items-center gap-2.5 border-b border-slate-200 pb-4">
+            <Calendar className="h-5 w-5 text-teal-800" />
             <div>
-              <h2 className="text-base font-semibold text-white">1. Journey Date &amp; Profile</h2>
-              <p className="text-xs text-slate-400">First boarding date in IST (Asia/Kolkata)</p>
+              <h2 className="text-base font-semibold text-slate-900">1. Travel details</h2>
+              <p className="text-xs text-slate-600">First boarding date in IST (Asia/Kolkata)</p>
             </div>
           </div>
 
           <div className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2">
             <div>
-              <label className="mb-1.5 block text-xs font-medium text-slate-300">
+              <label className="mb-1.5 block text-xs font-medium text-slate-800">
                 Journey Date
               </label>
               <input
                 type="date"
                 value={date}
                 onChange={(e) => setDate(e.target.value)}
-                className="w-full rounded-xl border border-slate-700/80 bg-slate-950/70 px-3.5 py-2.5 text-sm text-white focus:border-sky-500 focus:outline-none"
+                className="w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-sm text-slate-900 focus:border-teal-500 focus:outline-none"
               />
               {fieldErrors.date && (
-                <p className="mt-1 text-xs text-rose-400">{fieldErrors.date}</p>
+                <p className="mt-1 text-xs text-rose-800">{fieldErrors.date}</p>
               )}
             </div>
 
             {mock && (
               <div>
-                <label className="mb-1.5 block text-xs font-medium text-slate-300">
-                  Notification Target
+                <label className="mb-1.5 block text-xs font-medium text-slate-800">
+                  Send alerts to
                 </label>
                 <div className="relative">
-                  <Bell className="pointer-events-none absolute left-3 top-3 h-4 w-4 text-slate-500" />
+                  <Bell className="pointer-events-none absolute left-3 top-3 h-4 w-4 text-slate-600" />
                   <input
                     type="text"
                     value={notificationTarget}
                     onChange={(e) => setNotificationTarget(e.target.value)}
                     placeholder="Email or +91 phone"
-                    className="w-full rounded-xl border border-slate-700/80 bg-slate-950/70 pl-9 pr-3.5 py-2.5 text-sm text-white placeholder-slate-500 focus:border-sky-500 focus:outline-none"
+                    className="w-full rounded-xl border border-slate-200 bg-white pl-9 pr-3.5 py-2.5 text-sm text-slate-900 placeholder-slate-500 focus:border-teal-500 focus:outline-none"
                   />
                 </div>
                 {fieldErrors.notificationTarget && (
-                  <p className="mt-1 text-xs text-rose-400">{fieldErrors.notificationTarget}</p>
+                  <p className="mt-1 text-xs text-rose-800">{fieldErrors.notificationTarget}</p>
                 )}
               </div>
             )}
           </div>
 
           <div className="mt-5">
-            <label className="mb-2 block text-xs font-medium text-slate-300">
-              Transfer Preference
+            <label className="mb-2 block text-xs font-medium text-slate-800">
+              Travel arrangements
             </label>
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
               {prefOptions.map((opt) => {
@@ -243,14 +243,14 @@ export const CreateTripForm: React.FC = () => {
                     onClick={() => setTransferPref(opt.value)}
                     className={`flex items-center gap-3 rounded-xl border p-3 text-left transition-all ${
                       active
-                        ? 'border-sky-500/60 bg-sky-500/15 text-white'
-                        : 'border-slate-800 bg-slate-950/50 text-slate-400 hover:border-slate-700 hover:text-slate-200'
+                        ? 'border-teal-500/60 bg-teal-500/15 text-slate-900'
+                        : 'border-slate-200 bg-white text-slate-600 hover:border-slate-200 hover:text-slate-800'
                     }`}
                   >
-                    <Icon className={`h-5 w-5 ${active ? 'text-sky-400' : 'text-slate-500'}`} />
+                    <Icon className={`h-5 w-5 ${active ? 'text-teal-800' : 'text-slate-600'}`} />
                     <div>
                       <div className="text-sm font-semibold">{opt.label}</div>
-                      <div className="text-[11px] text-slate-400">{opt.desc}</div>
+                      <div className="text-[11px] text-slate-600">{opt.desc}</div>
                     </div>
                   </button>
                 )
@@ -260,11 +260,11 @@ export const CreateTripForm: React.FC = () => {
         </Card>
 
         <Card className="relative p-5 focus-within:z-10 sm:p-6">
-          <div className="flex items-center gap-2.5 border-b border-slate-800 pb-4">
-            <Train className="h-5 w-5 text-emerald-400" />
+          <div className="flex items-center gap-2.5 border-b border-slate-200 pb-4">
+            <Train className="h-5 w-5 text-emerald-800" />
             <div>
-              <h2 className="text-base font-semibold text-white">2. Leg 1 (Inbound Train)</h2>
-              <p className="text-xs text-slate-400">Select origin, interchange, and first train</p>
+              <h2 className="text-base font-semibold text-slate-900">2. First train</h2>
+              <p className="text-xs text-slate-600">Select origin, interchange, and first train</p>
             </div>
           </div>
 
@@ -278,7 +278,7 @@ export const CreateTripForm: React.FC = () => {
               error={fieldErrors.leg1Src}
             />
             <SearchableSelect
-              label="Destination (Interchange)"
+              label="Change at"
               placeholder="Select interchange"
               options={stationOptions}
               value={leg1Dst}
@@ -291,7 +291,7 @@ export const CreateTripForm: React.FC = () => {
           </div>
           <div className="mt-4">
             <SearchableSelect
-              label="Leg 1 Train"
+              label="First train"
               placeholder="Search by train number or name"
               options={trainOptions}
               value={leg1Train}
@@ -303,19 +303,19 @@ export const CreateTripForm: React.FC = () => {
         </Card>
 
         <Card className="relative p-5 focus-within:z-10 sm:p-6">
-          <div className="flex items-center gap-2.5 border-b border-slate-800 pb-4">
-            <Train className="h-5 w-5 text-amber-400" />
+          <div className="flex items-center gap-2.5 border-b border-slate-200 pb-4">
+            <Train className="h-5 w-5 text-amber-800" />
             <div>
-              <h2 className="text-base font-semibold text-white">3. Leg 2 (Connecting Train)</h2>
-              <p className="text-xs text-slate-400">
-                Source must match Leg 1 destination ({leg1Dst || '—'})
+              <h2 className="text-base font-semibold text-slate-900">3. Connecting train</h2>
+              <p className="text-xs text-slate-600">
+                Change trains at ({leg1Dst || '—'})
               </p>
             </div>
           </div>
 
           <div className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2">
             <SearchableSelect
-              label="Source Station (Interchange)"
+              label="Change at"
               placeholder="Select interchange"
               options={stationOptions}
               value={leg2Src}
@@ -333,7 +333,7 @@ export const CreateTripForm: React.FC = () => {
           </div>
           <div className="mt-4">
             <SearchableSelect
-              label="Leg 2 Train"
+              label="Connecting train"
               placeholder="Search by train number or name"
               options={trainOptions}
               value={leg2Train}
@@ -348,55 +348,55 @@ export const CreateTripForm: React.FC = () => {
       {/* Journey Summary Column */}
       <div className="space-y-6">
         <Card className="sticky top-24 p-5 sm:p-6">
-          <h2 className="text-base font-semibold text-white">Journey Summary</h2>
-          <p className="text-xs text-slate-400 mt-0.5">Review connection before monitoring</p>
+          <h2 className="text-base font-semibold text-slate-900">Journey Summary</h2>
+          <p className="text-xs text-slate-600 mt-0.5">Review connection before monitoring</p>
 
           <div className="mt-5 space-y-4">
-            <div className="rounded-xl border border-slate-800 bg-slate-950/60 p-3.5">
-              <div className="text-[11px] uppercase tracking-wider text-slate-400">Route</div>
-              <div className="mt-1 flex items-center gap-2 font-mono text-base font-bold text-white">
+            <div className="rounded-xl border border-slate-200 bg-white p-3.5">
+              <div className="text-[11px] uppercase tracking-wider text-slate-600">Route</div>
+              <div className="mt-1 flex items-center gap-2 font-mono text-base font-bold text-slate-900">
                 <span>{leg1Src || '—'}</span>
-                <ArrowRight className="h-4 w-4 text-sky-400" />
-                <span className="text-sky-300">{leg1Dst || '—'}</span>
-                <ArrowRight className="h-4 w-4 text-sky-400" />
+                <ArrowRight className="h-4 w-4 text-teal-800" />
+                <span className="text-teal-800">{leg1Dst || '—'}</span>
+                <ArrowRight className="h-4 w-4 text-teal-800" />
                 <span>{leg2Dst || '—'}</span>
               </div>
             </div>
 
             {interchangeStation && (
-              <div className="rounded-xl border border-sky-500/30 bg-sky-500/10 p-3.5">
-                <div className="flex items-center gap-2 text-xs font-semibold text-sky-200">
-                  <MapPin className="h-4 w-4 text-sky-400" />
+              <div className="rounded-xl border border-teal-500/30 bg-teal-500/10 p-3.5">
+                <div className="flex items-center gap-2 text-xs font-semibold text-teal-800">
+                  <MapPin className="h-4 w-4 text-teal-800" />
                   Interchange: {interchangeStation.name} ({interchangeStation.station_code})
                 </div>
-                <p className="mt-1 text-[11px] text-sky-300/80">
-                  Tier {interchangeStation.tier} · Typical transfer{' '}
+                <p className="mt-1 text-[11px] text-teal-800/80">
+                  Typical transfer{' '}
                   {interchangeStation.typical_transfer_min}m
                 </p>
               </div>
             )}
 
             <div className="space-y-2 text-xs">
-              <div className="flex justify-between text-slate-400">
+              <div className="flex justify-between text-slate-600">
                 <span>Date</span>
-                <span className="font-medium text-slate-200">{date || '—'}</span>
+                <span className="font-medium text-slate-800">{date || '—'}</span>
               </div>
-              <div className="flex justify-between text-slate-400">
-                <span>Leg 1 Train</span>
-                <span className="font-mono font-medium text-slate-200">{leg1Train || '—'}</span>
+              <div className="flex justify-between text-slate-600">
+                <span>First train</span>
+                <span className="font-mono font-medium text-slate-800">{leg1Train || '—'}</span>
               </div>
-              <div className="flex justify-between text-slate-400">
-                <span>Leg 2 Train</span>
-                <span className="font-mono font-medium text-slate-200">{leg2Train || '—'}</span>
+              <div className="flex justify-between text-slate-600">
+                <span>Connecting train</span>
+                <span className="font-mono font-medium text-slate-800">{leg2Train || '—'}</span>
               </div>
-              <div className="flex justify-between text-slate-400">
+              <div className="flex justify-between text-slate-600">
                 <span>Transfer Profile</span>
-                <span className="capitalize font-medium text-slate-200">{transferPref}</span>
+                <span className="capitalize font-medium text-slate-800">{transferPref}</span>
               </div>
               {mock && (
-                <div className="flex justify-between text-slate-400">
+                <div className="flex justify-between text-slate-600">
                   <span>Alerts To</span>
-                  <span className="font-medium text-slate-200 truncate max-w-[160px]">
+                  <span className="font-medium text-slate-800 truncate max-w-[160px]">
                     {notificationTarget || '—'}
                   </span>
                 </div>
@@ -406,7 +406,7 @@ export const CreateTripForm: React.FC = () => {
             <button
               type="submit"
               disabled={submitting}
-              className="flex w-full items-center justify-center gap-2 rounded-xl bg-sky-500 px-4 py-3 text-sm font-semibold text-slate-950 hover:bg-sky-400 disabled:opacity-60 transition-colors"
+              className="flex w-full items-center justify-center gap-2 rounded-xl bg-teal-700 px-4 py-3 text-sm font-semibold text-white hover:bg-teal-800 disabled:opacity-60 transition-colors"
             >
               {submitting ? (
                 <>
@@ -416,7 +416,7 @@ export const CreateTripForm: React.FC = () => {
               ) : (
                 <>
                   <CheckCircle2 className="h-4 w-4" />
-                  Start Live Monitoring
+                  Track connection
                 </>
               )}
             </button>

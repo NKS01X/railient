@@ -124,10 +124,10 @@ function buildFallbacks(trip: TripRecord, now: number): FallbackOption[] {
       dest_code: dest,
       why:
         idx === 0
-          ? 'Fastest recovery with high catch probability and minimal wait'
+          ? 'Check the reservation requirements before boarding.'
           : idx === 1
-            ? 'Reliable secondary option if fog deepens'
-            : 'Later corridor service with extra cushion',
+            ? 'Check for unreserved coaches at the station.'
+            : 'Check the departure date before booking.',
       rank: idx + 1,
       score: Math.round((expArr - now) / 60),
       slack_median_min: slackMin,
@@ -194,14 +194,14 @@ function evaluateMockTrip(
   if (rState.platformChanged) {
     reasons.push({
       code: 'PLATFORM_CHANGE',
-      text: `Leg 2 moved to distant Platform ${rState.leg2Platform} (+${platformChangeMin}m FOB walk).`,
+      text: `Your next train moved to platform ${rState.leg2Platform}. Allow ${platformChangeMin} minutes to cross the footbridge.`,
       weight: 0.7,
     })
   }
   if (trust === 'STALE') {
     reasons.push({
       code: 'STALE_PINGS',
-      text: `${rState.droppedPings} consecutive telemetry pings dropped; delay uncertainty widened.`,
+      text: `${rState.droppedPings} updates missed. Train times may have changed.`,
       weight: 0.9,
     })
   }
@@ -274,7 +274,7 @@ function evaluateMockTrip(
     },
     data_trust: trust,
     terminal: nextStatus === 'MISSED' ? 'MISSED' : null,
-    terminal_reason: nextStatus === 'MISSED' ? 'Projected arrival after connecting departure.' : null,
+    terminal_reason: nextStatus === 'MISSED' ? `The transfer needs ${Math.abs(Math.round(slackExpected))} more minutes than you have.` : null,
     leg1_cancel: 'NONE',
     leg2_cancel: 'NONE',
     cancel_reason: null,
@@ -293,14 +293,14 @@ function evaluateMockTrip(
     domain_status: nextStatus === 'WATCH' ? 'CANCEL_REPORTED' : nextStatus === 'AT_RISK' ? 'AT_RISK' : nextStatus === 'MISSED' ? 'MISSED' : 'SAFE',
     headline:
       nextStatus === 'SAFE'
-        ? `Comfortable ${Math.round(slackExpected)}m buffer at ${trip.interchange_code} (${trust} telemetry).`
+        ? `You should have ${Math.round(slackExpected)} minutes to spare at ${trip.interchange_code}.`
         : nextStatus === 'STALE'
-          ? `Telemetry stale (${rState.droppedPings} pings dropped) — confidence degraded.`
+          ? `We missed ${rState.droppedPings} train updates. Check the departure board.`
           : nextStatus === 'WATCH'
-            ? `Buffer tightening (${Math.round(slackExpected)}m expected slack). Watch for fog escalation.`
+            ? `You may have only ${Math.round(slackExpected)} minutes to spare. Check your platform.`
             : nextStatus === 'AT_RISK'
-              ? `Connection threatened (${Math.round(pMiss * 100)}% miss risk). Review top 3 fallbacks.`
-              : `Connection missed by ${Math.abs(Math.round(slackExpected))}m. Switch to recommended fallback.`,
+              ? `You may miss this train. Check the alternatives below.`
+              : `Connection missed by ${Math.abs(Math.round(slackExpected))}m. Check later departures.`,
     closed: nextStatus === 'MISSED',
     ask_outcome: nextStatus === 'MISSED',
     eta_1_epoch: eta1,
@@ -396,8 +396,8 @@ function createSeedTrips(): { trips: TripRecord[]; replayStates: Record<string, 
         epoch: BASE_EPOCH - 300,
         seq: 2,
         kind: 'RISK_ESCALATION',
-        reason: 'Leg 1 delay reached +34m with family transfer buffer (34m required).',
-        title: 'High miss risk at LKO',
+        reason: 'Gomti Express is 34 minutes late. Allow 28 minutes to change trains.',
+        title: 'You may miss your train at Lucknow',
         train_info: '12420 Gomti Express (+34m) → 14204 Varanasi Intercity',
         fallback_recommendation: '22436 Varanasi Vande Bharat Express',
         delivery_status: 'DELIVERED',

@@ -6,7 +6,7 @@ import { AlertsPage } from './pages/AlertsPage'
 import { CreateTrip } from './pages/CreateTrip'
 import { Dashboard } from './pages/Dashboard'
 import { SettingsPage } from './pages/SettingsPage'
-import { TripDetails } from './pages/TripDetails'
+const TripDetails = React.lazy(async () => ({ default: (await import('./pages/TripDetails')).TripDetails }))
 
 export const App: React.FC = () => {
   return (
@@ -16,7 +16,7 @@ export const App: React.FC = () => {
           <Routes>
             <Route path="/" element={<Dashboard />} />
             <Route path="/trips/new" element={<CreateTrip />} />
-            <Route path="/trips/:id" element={<TripDetails />} />
+            <Route path="/trips/:id" element={<React.Suspense fallback={<p>Loading trip…</p>}><TripDetails /></React.Suspense>} />
             <Route path="/alerts" element={<AlertsPage />} />
             <Route path="/settings" element={<SettingsPage />} />
             <Route path="*" element={<Navigate to="/" replace />} />
