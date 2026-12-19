@@ -22,7 +22,11 @@ def enqueue(trip, result, now):
     )
 
 
-def deliver(deps, item, now, notifier):
+def may_notify(trip, test_owner):
+    return test_owner is None or bool(test_owner and trip.get("owner") == test_owner)
+
+
+def deliver(deps, item, now, notifier, *, test_owner=None):
     table = deps["trips"].table
     key = {"PK": item["PK"]}
     attempt = item["attempts"] + 1
@@ -45,7 +49,12 @@ def deliver(deps, item, now, notifier):
         raise
     guard = dict(Key=key, ConditionExpression="attempts=:a", ExpressionAttributeValues={":a": attempt})
     current = deps["trips"].get(item["trip"]["id"])
-    if not current or current.get("last_notice") != item["PK"] or now - item["created"] > 3600:
+    if (
+        not current
+        or not may_notify(current, test_owner)
+        or current.get("last_notice") != item["PK"]
+        or now - item["created"] > 3600
+    ):
         table.delete_item(**guard)
         return 0
     try:
@@ -69,7 +78,7 @@ def deliver(deps, item, now, notifier):
     return 1
 
 
-def retry_pending(deps, now, notifier):
+def retry_pending(deps, now, notifier, *, test_owner=None):
     batch = deps["trips"].table.query(
         IndexName="GSI1",
         KeyConditionExpression="GSI1PK=:q AND GSI1SK<=:now",
@@ -79,7 +88,7 @@ def retry_pending(deps, now, notifier):
     sent = 0
     for item in decode(batch["Items"]):
         try:
-            sent += deliver(deps, item, now, notifier)
+            sent += deliver(deps, item, now, notifier, test_owner=test_owner)
         except ClientError:
             LOG.exception("Could not process pending notification")
     return sent

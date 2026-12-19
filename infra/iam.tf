@@ -29,7 +29,7 @@ resource "aws_iam_role_policy" "data" {
         Action   = ["dynamodb:GetItem", "dynamodb:PutItem", "dynamodb:UpdateItem", "dynamodb:DeleteItem", "dynamodb:Query", "dynamodb:BatchWriteItem"]
         Resource = [aws_dynamodb_table.trips.arn, "${aws_dynamodb_table.trips.arn}/index/GSI1", aws_dynamodb_table.timetable.arn, aws_dynamodb_table.state.arn]
       }
-      ], each.key == "poller" ? [{
+      ], each.key == "poller" && var.sns_private_test_owner != "" ? [{
         Effect   = "Allow"
         Action   = ["sns:Publish"]
         Resource = [aws_sns_topic.alerts.arn]

@@ -58,10 +58,10 @@ def leg_keys(trip):
     return [(trip["leg1_no"], trip["leg1_start_date"]), (trip["leg2_no"], trip["leg2_start_date"])]
 
 
-def run_cycle(deps, source, now, risk=evaluate, notifier=publish):
+def run_cycle(deps, source, now, risk=evaluate, notifier=publish, *, test_notification_owner=None):
     trips, state = deps["trips"], deps["state"]
     from backend.providers.railway import Railway
-    from .delivery import retry_pending
+    from .delivery import may_notify, retry_pending
 
     railway = isinstance(source, Railway)
     runs = {}
@@ -182,7 +182,8 @@ def run_cycle(deps, source, now, risk=evaluate, notifier=publish):
                     + [{"state": result["state"], "epoch": now, "seq": trip["alert_seq"] + 1}]
                 )[-50:]
             notice = None
-            if should_notify and isinstance(trips, TripsRepo):
+            send_notice = should_notify and may_notify(trip, test_notification_owner)
+            if send_notice and isinstance(trips, TripsRepo):
                 from .delivery import enqueue
 
                 notice = enqueue(trip, result, now)
@@ -190,11 +191,11 @@ def run_cycle(deps, source, now, risk=evaluate, notifier=publish):
                 trip, fields, terminal=result.get("closed", result["state"] in TERMINAL), notice=notice
             ):
                 metrics["evaluated"] += 1
-                if should_notify:
+                if send_notice:
                     if isinstance(trips, TripsRepo):
                         from .delivery import deliver
 
-                        metrics["alerts"] += deliver(deps, notice, now, notifier)
+                        metrics["alerts"] += deliver(deps, notice, now, notifier, test_owner=test_notification_owner)
                     else:
                         notifier(deps["sns"], trip, result, trip["alert_seq"] + 1)
                         metrics["alerts"] += 1
@@ -269,11 +270,19 @@ def run_cycle(deps, source, now, risk=evaluate, notifier=publish):
                 LOG.exception("near poll failed")
     if isinstance(trips, TripsRepo):
         # Let fresh state supersede old notices before sending a retry.
-        metrics["alerts"] += retry_pending(deps, now, notifier)
+        metrics["alerts"] += retry_pending(deps, now, notifier, test_owner=test_notification_owner)
     return metrics
 
 
 def handler(event, context=None):
     if os.getenv("DATA_MODE", "ntes") != "ntes":
         return {"disabled": True}
-    return run_cycle(dependencies(), provider(), int(time.time()))
+    metrics = run_cycle(
+        dependencies(),
+        provider(),
+        int(time.time()),
+        test_notification_owner=os.getenv("SNS_PRIVATE_TEST_OWNER", ""),
+    )
+    LOG.setLevel(logging.INFO)
+    LOG.info("Poll completed: %s", metrics)
+    return metrics

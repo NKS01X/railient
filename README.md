@@ -18,7 +18,7 @@ The core mathematical engine works without machine learning. An optional XGBoost
 | AWS backend | Trip API, DynamoDB repositories, scheduled polling and SNS | Tested with simulated storage and notifications |
 | Machine learning | Historical data preparation, quantile training, evaluation and inference | [Opt-in seasonal weights](ml/README.md) cover October–December. Live mode defaults to math. |
 | Infrastructure | Terraform, Lambda packaging and LocalStack | Deployment not verified |
-| Web client | React/Vite dashboard | Not included yet |
+| Web client | React/Vite dashboard | Demo and authenticated API modes |
 
 ## Architecture
 
@@ -61,6 +61,7 @@ ml/               Data preparation, training and evaluation
 data/             Corridor seed, scenarios and generated demo ticks
 infra/            Terraform resources
 scripts/          Seeding, packaging and demonstrations
+web/              React dashboard and Vercel config
 tests/            Domain, provider, backend and ML tests
 docs/             Architecture and integration reference
 compose.yaml      LocalStack configuration
