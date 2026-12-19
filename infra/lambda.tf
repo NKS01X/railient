@@ -50,7 +50,7 @@ resource "aws_lambda_function" "app" {
   architectures                  = ["x86_64"]
   filename                       = var.lambda_zip
   source_code_hash               = filebase64sha256(var.lambda_zip)
-  memory_size                    = each.key == "poller" && local.seasonal ? max(4096, var.lambda_memory) : var.lambda_memory
+  memory_size                    = each.key == "poller" && local.seasonal ? max(3008, var.lambda_memory) : var.lambda_memory
   layers                         = each.key == "poller" ? [for layer in aws_lambda_layer_version.ml : layer.arn] : []
   timeout                        = each.key == "poller" ? 180 : 28
   reserved_concurrent_executions = each.key == "poller" ? var.poller_reserved_concurrency : -1
