@@ -1,5 +1,5 @@
-import React, { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react'
-import { apiClient, getStoredApiMode, setAccessToken, setStoredApiMode, type ApiMode } from '../services/api'
+import React, { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react'
+import { apiClient, type ApiMode } from '../services/api'
 import type { AlertHistoryEntry } from '../types/alert'
 import type { StationMeta } from '../types/train'
 import type {
@@ -28,8 +28,6 @@ interface FogModeContextValue {
   dataMode: string
   livePolling: boolean
   setLivePolling: (v: boolean) => void
-  connectBackend: (token: string) => void
-  switchApiMode: (mode: ApiMode) => void
   refreshTrips: () => Promise<void>
   refreshTrip: (id: string) => Promise<void>
   createTrip: (req: CreateTripRequest) => Promise<TripRecord>
@@ -50,7 +48,7 @@ export const FogModeProvider: React.FC<{ children: React.ReactNode }> = ({ child
   const [stations, setStations] = useState<StationMeta[]>([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
-  const [apiMode, setApiMode] = useState<ApiMode>(() => getStoredApiMode())
+  const apiMode: ApiMode = apiClient.isMockMode() ? 'mock' : 'live'
   const [dataMode, setDataMode] = useState<string>(
     (import.meta.env.VITE_DATA_MODE as string | undefined) || 'replay'
   )
@@ -60,35 +58,26 @@ export const FogModeProvider: React.FC<{ children: React.ReactNode }> = ({ child
   const [replayTimeline, setReplayTimeline] = useState<ReplayEventLogItem[]>([])
 
   const [replayResult, setReplayResult] = useState<ReplayTickResponse | null>(null)
-  const [connectionVersion, setConnectionVersion] = useState(0)
-  const connection = useRef(0)
 
   const refreshTrips = useCallback(async () => {
-    const version = connection.current
     try {
       setError(null)
       const health = await apiClient.getHealth()
-      if (version !== connection.current) return
       setDataMode(health.data_mode)
       const [list, stationList] = await Promise.all([apiClient.listTrips(), apiClient.getStations()])
-      if (version !== connection.current) return
       setTrips(list)
       setStations(stationList)
       setSelectedTripId((prev) => list.some((trip) => trip.id === prev) ? prev : list[0]?.id ?? null)
     } catch (err) {
-      if (version === connection.current) {
-        setError(err instanceof Error ? err.message : 'Failed to load trips')
-      }
+      setError(err instanceof Error ? err.message : 'Failed to load trips')
     } finally {
-      if (version === connection.current) setLoading(false)
+      setLoading(false)
     }
   }, [])
 
   const refreshTrip = useCallback(async (id: string) => {
-    const version = connection.current
     try {
       const updated = await apiClient.getTrip(id)
-      if (version !== connection.current) return
       setTrips((prev) => {
         const idx = prev.findIndex((t) => t.id === id)
         if (idx === -1) return [updated, ...prev]
@@ -98,15 +87,13 @@ export const FogModeProvider: React.FC<{ children: React.ReactNode }> = ({ child
       })
       setSelectedTripId(id)
     } catch (err) {
-      if (version === connection.current) {
-        setError(err instanceof Error ? err.message : 'Failed to load trip details')
-      }
+      setError(err instanceof Error ? err.message : 'Failed to load trip details')
     }
   }, [])
 
   useEffect(() => {
     void refreshTrips()
-  }, [refreshTrips, apiMode, connectionVersion])
+  }, [refreshTrips])
 
   useEffect(() => {
     if (!livePolling) return
@@ -115,31 +102,6 @@ export const FogModeProvider: React.FC<{ children: React.ReactNode }> = ({ child
     }, 15000)
     return () => window.clearInterval(timer)
   }, [livePolling, refreshTrips])
-
-  const resetConnection = useCallback(() => {
-    connection.current += 1
-    setConnectionVersion(connection.current)
-    setLoading(true)
-    setTrips([])
-    setStations([])
-    setSelectedTripId(null)
-    setReplayTimeline([])
-    setReplayResult(null)
-    setReplayError(null)
-    setReplayLoading(false)
-  }, [])
-
-  const switchApiMode = useCallback((mode: ApiMode) => {
-    if (mode === 'mock') setAccessToken('')
-    resetConnection()
-    setStoredApiMode(mode)
-    setApiMode(mode)
-  }, [resetConnection])
-
-  const connectBackend = useCallback((token: string) => {
-    setAccessToken(token)
-    switchApiMode('live')
-  }, [switchApiMode])
 
   const createTrip = useCallback(async (req: CreateTripRequest) => {
     const created = await apiClient.createTrip(req)
@@ -156,7 +118,6 @@ export const FogModeProvider: React.FC<{ children: React.ReactNode }> = ({ child
 
   const runReplayAction = useCallback(
     async (req: ReplayTickRequest) => {
-      const version = connection.current
       setReplayLoading(true)
       setReplayError(null)
       try {
@@ -168,9 +129,7 @@ export const FogModeProvider: React.FC<{ children: React.ReactNode }> = ({ child
           : replayResult ? replayStatus(replayResult) : 'SAFE'
 
         const res = await apiClient.demoTick(mock ? { ...req, trip_id: targetId } : req)
-        if (version !== connection.current) return
         if (mock) await refreshTrips()
-        if (version !== connection.current) return
         setReplayResult(res)
 
         if (req.action === 'reset') {
@@ -197,11 +156,9 @@ export const FogModeProvider: React.FC<{ children: React.ReactNode }> = ({ child
           ])
         }
       } catch (err) {
-        if (version === connection.current) {
-          setReplayError(err instanceof Error ? err.message : 'Replay tick failed')
-        }
+        setReplayError(err instanceof Error ? err.message : 'Replay tick failed')
       } finally {
-        if (version === connection.current) setReplayLoading(false)
+        setReplayLoading(false)
       }
     },
     [refreshTrips, replayResult, selectedTripId, trips]
@@ -245,8 +202,6 @@ export const FogModeProvider: React.FC<{ children: React.ReactNode }> = ({ child
         dataMode,
         livePolling,
         setLivePolling,
-        switchApiMode,
-        connectBackend,
         refreshTrips,
         refreshTrip,
         createTrip,

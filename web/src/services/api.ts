@@ -11,25 +11,15 @@ import { mockApi } from './mockApi'
 export type ApiMode = 'mock' | 'live'
 
 const BASE_URL = (import.meta.env.VITE_API_BASE_URL as string | undefined) || ''
-const DEFAULT_MODE: ApiMode =
-  import.meta.env.VITE_USE_MOCK === 'false' && BASE_URL ? 'live' : 'mock'
+const MOCK_MODE = import.meta.env.VITE_USE_MOCK === 'true' ||
+  (import.meta.env.DEV && import.meta.env.VITE_USE_MOCK !== 'false')
 
 let accessToken = ''
+let tokenExpiresAt: number | undefined
 
-export function setAccessToken(token: string): void {
+export function setAccessToken(token: string, expiresAt?: number): void {
   accessToken = token.trim()
-}
-
-const MODE_STORAGE_KEY = 'fog_mode_api_mode'
-
-export function getStoredApiMode(): ApiMode {
-  const saved = localStorage.getItem(MODE_STORAGE_KEY)
-  if (saved === 'live' || saved === 'mock') return saved
-  return DEFAULT_MODE
-}
-
-export function setStoredApiMode(mode: ApiMode): void {
-  localStorage.setItem(MODE_STORAGE_KEY, mode)
+  tokenExpiresAt = expiresAt
 }
 
 export class ApiError extends Error {
@@ -50,10 +40,16 @@ const http = axios.create({
 })
 
 http.interceptors.request.use((config) => {
+  if (!BASE_URL) throw new ApiError('The trip API is not configured.')
   if (config.url === '/health') return config
-  if (!accessToken) throw new ApiError('Enter your API access token in Settings.', 401)
+  if (!accessToken || (tokenExpiresAt !== undefined && tokenExpiresAt <= Date.now() / 1000)) {
+    throw new ApiError('Sign in to view your trips.', 401)
+  }
 
   const endpoint = new URL(http.getUri(config), window.location.origin)
+  if (endpoint.origin !== new URL(BASE_URL, window.location.origin).origin) {
+    throw new ApiError('Cannot send authentication to a different origin.')
+  }
   const local = ['localhost', '127.0.0.1', '[::1]'].includes(endpoint.hostname)
   if (endpoint.protocol !== 'https:' && !(endpoint.protocol === 'http:' && local)) {
     throw new ApiError('The API must use HTTPS to receive an access token.')
@@ -66,7 +62,7 @@ function normalizeAxiosError(err: unknown): ApiError {
   if (err instanceof ApiError) return err
   if (err instanceof AxiosError) {
     if (err.response?.status === 401 || err.response?.status === 403) {
-      return new ApiError('Access denied. Check your API access token in Settings.', err.response.status)
+      return new ApiError('Access denied. Sign out and sign in again.', err.response.status)
     }
     const serverMsg =
       typeof err.response?.data === 'object' && err.response?.data !== null
@@ -83,7 +79,7 @@ function normalizeAxiosError(err: unknown): ApiError {
 
 export const apiClient = {
   isMockMode(): boolean {
-    return getStoredApiMode() === 'mock' || !BASE_URL
+    return MOCK_MODE
   },
 
   hasLiveBaseUrl(): boolean {

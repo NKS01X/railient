@@ -16,14 +16,14 @@ resource "aws_apigatewayv2_integration" "lambda" {
   timeout_milliseconds   = 29000
 }
 resource "aws_apigatewayv2_authorizer" "web" {
-  count            = var.web_jwt == null ? 0 : 1
+  count            = var.web_jwt == null && var.cognito_domain_prefix == null ? 0 : 1
   api_id           = aws_apigatewayv2_api.http.id
   authorizer_type  = "JWT"
   identity_sources = ["$request.header.Authorization"]
   name             = "fog-mode-web"
   jwt_configuration {
-    audience = [var.web_jwt.audience]
-    issuer   = var.web_jwt.issuer
+    audience = [local.active_web_jwt.audience]
+    issuer   = local.active_web_jwt.issuer
   }
 }
 resource "aws_apigatewayv2_route" "routes" {
@@ -33,9 +33,9 @@ resource "aws_apigatewayv2_route" "routes" {
   api_id               = aws_apigatewayv2_api.http.id
   route_key            = each.key
   target               = "integrations/${aws_apigatewayv2_integration.lambda.id}"
-  authorization_type   = each.key == "GET /health" ? "NONE" : var.web_jwt == null ? "AWS_IAM" : "JWT"
+  authorization_type   = each.key == "GET /health" ? "NONE" : var.web_jwt == null && var.cognito_domain_prefix == null ? "AWS_IAM" : "JWT"
   authorizer_id        = each.key == "GET /health" ? null : one(aws_apigatewayv2_authorizer.web[*].id)
-  authorization_scopes = each.key == "GET /health" || var.web_jwt == null ? null : [var.web_jwt.scope]
+  authorization_scopes = each.key == "GET /health" || (var.web_jwt == null && var.cognito_domain_prefix == null) ? null : [local.active_web_jwt.scope]
 }
 resource "aws_apigatewayv2_stage" "default" {
   api_id      = aws_apigatewayv2_api.http.id

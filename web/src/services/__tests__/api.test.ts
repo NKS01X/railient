@@ -25,7 +25,6 @@ afterEach(() => {
 async function liveClient(url: string) {
   vi.stubEnv('VITE_API_BASE_URL', url)
   vi.stubEnv('VITE_USE_MOCK', 'false')
-  vi.stubGlobal('localStorage', { getItem: () => null })
   vi.stubGlobal('window', { location: { origin: 'https://web.example.test' } })
   return import('../api')
 }
@@ -49,5 +48,16 @@ it('never sends a token to an insecure remote URL', async () => {
   const { apiClient, setAccessToken } = await liveClient('http://api.example.test')
   setAccessToken('test-access-token')
   await expect(apiClient.listTrips()).rejects.toThrow('HTTPS')
+  expect(adapter).not.toHaveBeenCalled()
+})
+
+it('rejects an expired token and does not fall back to mock trips without an API URL', async () => {
+  const { apiClient, setAccessToken } = await liveClient('https://api.example.test')
+  setAccessToken('expired', Math.floor(Date.now() / 1000) - 1)
+  await expect(apiClient.listTrips()).rejects.toMatchObject({ status: 401 })
+  vi.resetModules()
+  const missing = await liveClient('')
+  expect(missing.apiClient.isMockMode()).toBe(false)
+  await expect(missing.apiClient.listTrips()).rejects.toThrow('not configured')
   expect(adapter).not.toHaveBeenCalled()
 })
