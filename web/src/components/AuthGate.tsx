@@ -2,13 +2,24 @@ import { useEffect, useState, type ReactNode } from 'react'
 import type { User } from 'oidc-client-ts'
 import { Bell, Clock, LogIn, Route } from 'lucide-react'
 import { apiClient, setAccessToken } from '../services/api'
-import { authManager, restoreSession, signIn } from '../services/auth'
+import { authManager, restoreSession, signIn, signUp } from '../services/auth'
 import '../styles/auth.css'
 
 function AccountGate({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<User | null>()
   const [error, setError] = useState('')
-  const [redirecting, setRedirecting] = useState(false)
+  const [redirecting, setRedirecting] = useState<'login' | 'signup' | null>(null)
+
+  async function startAuth(action: 'login' | 'signup') {
+    setRedirecting(action)
+    setError('')
+    try {
+      await (action === 'login' ? signIn() : signUp())
+    } catch {
+      setError('Could not open ' + (action === 'login' ? 'sign-in' : 'signup') + '. Please try again.')
+      setRedirecting(null)
+    }
+  }
 
   useEffect(() => {
     if (!apiClient.hasLiveBaseUrl()) {
@@ -73,19 +84,18 @@ function AccountGate({ children }: { children: ReactNode }) {
             <button
               type="button"
               className="auth-btn"
-              disabled={redirecting}
-              onClick={() => {
-                setRedirecting(true)
-                void Promise.resolve().then(signIn).catch(() => {
-                  setError('Could not open sign-in. Please try again.')
-                  setRedirecting(false)
-                })
-              }}
+              disabled={!!redirecting}
+              onClick={() => void startAuth('login')}
             >
               <LogIn size={17} />
-              {redirecting ? 'Opening sign-in…' : 'Sign in'}
+              {redirecting === 'login' ? 'Opening sign-in…' : 'Sign in'}
             </button>
-            <p className="auth-hint">New to Railient? Create an account on the next screen.</p>
+            <p className="auth-hint">
+              New to Railient?{' '}
+              <button type="button" disabled={!!redirecting} onClick={() => void startAuth('signup')}>
+                {redirecting === 'signup' ? 'Opening signup…' : 'Create account'}
+              </button>
+            </p>
             <ul className="auth-points">
               <li>
                 <Route />

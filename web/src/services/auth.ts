@@ -60,6 +60,17 @@ export function signIn() {
   return authManager().signinRedirect()
 }
 
+export function signUp() {
+  // Cognito's /signup accepts the same authorization parameters as /login.
+  // Share the state store so the normal callback can complete the PKCE flow.
+  const signup = new UserManager({
+    ...authManager().settings,
+    automaticSilentRenew: false,
+    metadataSeed: { authorization_endpoint: new URL('/signup', domain).href },
+  })
+  return signup.signinRedirect()
+}
+
 export async function signOut() {
   const auth = authManager()
   auth.stopSilentRenew()

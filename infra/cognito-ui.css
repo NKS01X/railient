@@ -1,53 +1,64 @@
-/* Cognito hosted UI (sign in, sign up, verify, reset). Colors match web/src/index.css. */
 .background-customizable {
-  background-color: #f6f8f8;
+  background-color: #f8f7f2;
 }
 .banner-customizable {
-  background-color: #ffffff;
-  border-bottom: 1px solid #dce4e5;
-  padding: 16px 0;
+  background-color: #ffe8c6;
+  padding: 0;
 }
 .logo-customizable {
+  width: 100%;
   max-width: 100%;
   max-height: 140px;
-  width: auto;
 }
 .label-customizable {
-  color: #172f38;
+  color: #193539;
   font-weight: 600;
 }
-.textDescription-customizable,
-.legalText-customizable,
+.textDescription-customizable {
+  color: #193539;
+  font-size: 16px;
+}
+.legalText-customizable {
+  color: #586563;
+}
 .idpDescription-customizable {
-  color: #576c74;
+  color: #586563;
 }
 .inputField-customizable {
-  height: 40px;
-  border: 1px solid #cfdadb;
-  border-radius: 8px;
+  height: 46px;
+  border: 1px solid #869794;
+  border-radius: 9px;
   background-color: #ffffff;
-  color: #172f38;
+  color: #193539;
+  font-size: 16px;
 }
 .inputField-customizable:focus {
-  border-color: #08685f;
-  outline: none;
+  border-color: #a63912;
+  outline: 2px solid #a63912;
 }
 .submitButton-customizable {
-  height: 40px;
+  width: 100%;
+  height: 48px;
+  margin-top: 18px;
   border: 0;
-  border-radius: 8px;
-  background-color: #08685f;
+  border-radius: 10px;
+  background-color: #193539;
   color: #ffffff;
+  font-size: 16px;
   font-weight: 600;
 }
 .submitButton-customizable:hover {
-  background-color: #054d46;
+  background-color: #852909;
   color: #ffffff;
 }
-.redirect-customizable,
+.redirect-customizable {
+  color: #a63912;
+}
 .forgotPassword-customizable {
-  color: #08685f;
+  color: #a63912;
 }
 .errorMessage-customizable {
-  color: #ab3038;
+  color: #952334;
+  background-color: #fff3f2;
+  border: 1px solid #dca4aa;
 }
