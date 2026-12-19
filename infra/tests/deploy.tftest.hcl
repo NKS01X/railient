@@ -52,3 +52,28 @@ run "web_jwt" {
     error_message = "Browser routes must require a scoped access token, except public health."
   }
 }
+
+run "cognito_replay" {
+  command = plan
+  variables {
+    cognito_domain_prefix = "railient-test"
+    cors_origins          = ["http://localhost:5173", "https://railient.example.com"]
+    data_mode             = "replay"
+    enable_demo_tick      = true
+    enable_poller         = false
+  }
+
+  assert {
+    condition     = aws_apigatewayv2_route.routes["POST /demo/tick"].authorization_type == "JWT" && contains(aws_apigatewayv2_route.routes["GET /trips"].authorization_scopes, "railient/trips")
+    error_message = "Cognito access tokens must be scoped for trips and replay."
+  }
+  assert {
+    condition = (
+      !aws_cognito_user_pool_client.web[0].generate_secret &&
+      toset(aws_cognito_user_pool_client.web[0].allowed_oauth_flows) == toset(["code"]) &&
+      contains(aws_cognito_user_pool_client.web[0].callback_urls, "https://railient.example.com/auth/callback") &&
+      aws_cloudwatch_event_rule.poller.state == "DISABLED"
+    )
+    error_message = "The browser uses a public code-flow client and replay does not run the poller."
+  }
+}

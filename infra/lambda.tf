@@ -1,11 +1,12 @@
 locals {
   seasonal = var.prediction_mode != "mathematical"
   poller_environment = {
-    FOG_SEASONAL_ML      = tostring(local.seasonal)
-    FOG_MODEL_DIR        = "/opt/ml/artifacts_eval"
-    FOG_PREDICTION_MODE  = var.prediction_mode
-    OMP_NUM_THREADS      = "2"
-    OPENBLAS_NUM_THREADS = "1"
+    SNS_PRIVATE_TEST_OWNER = var.sns_private_test_owner
+    FOG_SEASONAL_ML        = tostring(local.seasonal)
+    FOG_MODEL_DIR          = "/opt/ml/artifacts_eval"
+    FOG_PREDICTION_MODE    = var.prediction_mode
+    OMP_NUM_THREADS        = "2"
+    OPENBLAS_NUM_THREADS   = "1"
   }
   environment = {
     TRIPS_TABLE         = aws_dynamodb_table.trips.name

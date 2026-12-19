@@ -85,3 +85,32 @@ variable "web_jwt" {
     error_message = "Configure an HTTPS issuer, API audience and required access-token scope."
   }
 }
+
+variable "cognito_domain_prefix" {
+  type        = string
+  default     = null
+  description = "Unique Cognito prefix in the selected region. Null leaves Cognito unprovisioned."
+  validation {
+    condition     = var.cognito_domain_prefix == null ? true : can(regex("^[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?$", var.cognito_domain_prefix))
+    error_message = "Use a lowercase domain prefix of up to 63 letters, digits, or hyphens."
+  }
+}
+
+variable "sns_private_test_owner" {
+  type        = string
+  default     = ""
+  description = "Exact authenticated owner for private SNS tests. Empty disables external delivery."
+}
+
+variable "monthly_budget" {
+  type = object({
+    usd   = number
+    email = string
+  })
+  default     = null
+  description = "Optional AWS cost budget for the selected account."
+  validation {
+    condition     = var.monthly_budget == null ? true : var.monthly_budget.usd > 0 && can(regex("^[^@ ]+@[^@ ]+$", var.monthly_budget.email))
+    error_message = "Provide a positive USD amount and a notification email."
+  }
+}

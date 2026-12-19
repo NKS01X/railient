@@ -343,3 +343,20 @@ def test_cached_schedule_calendar_and_outage(deps, monkeypatch):
     stop = repo.get_train("12004").stops[1]
     assert (stop.arr_min, stop.dep_min) == (1435, 1445)
     assert client.schedule.call_count == 2
+
+
+def test_private_sns_suppresses_other_owners_and_existing_queue(deps):
+    repo = deps["trips"]
+    trip = repo.create(dict(TRIP, owner="jwt:test#other"))
+    item = enqueue(trip, dict(state="AT_RISK"), NOW)
+    assert repo.save_evaluation(trip, {}, notice=item)
+    send = Mock()
+    assert deliver(deps, item, NOW, send, test_owner="jwt:test#operator") == 0
+    send.assert_not_called()
+    assert not repo.table.get_item(Key={"PK": item["PK"]}).get("Item")
+
+    trip = repo.create(dict(TRIP, owner="jwt:test#operator"))
+    item = enqueue(trip, dict(state="AT_RISK"), NOW)
+    assert repo.save_evaluation(trip, {}, notice=item)
+    assert deliver(deps, item, NOW, send, test_owner="jwt:test#operator") == 1
+    send.assert_called_once()

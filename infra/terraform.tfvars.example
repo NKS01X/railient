@@ -7,3 +7,7 @@ cors_origins     = ["http://localhost:5173"]
 
 prediction_mode = "hybrid"
 # poller_reserved_concurrency = 1
+
+# cognito_domain_prefix  = "railient-unique-prefix"
+# sns_private_test_owner = "jwt:<issuer>#<sub>"
+# monthly_budget         = { usd = 10, email = "operator@example.com" }

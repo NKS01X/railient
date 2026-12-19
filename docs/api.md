@@ -1,6 +1,6 @@
 # HTTP API contract
 
-The HTTP API uses API Gateway payload version 2.0. Except `/health`, Terraform requires AWS IAM / SigV4 authentication. A browser frontend needs a trusted backend proxy or a properly scoped temporary-credential authentication flow; never embed a long-lived AWS key in Vite.
+The HTTP API uses API Gateway payload version 2.0. Except `/health`, Terraform requires AWS IAM / SigV4 authentication. When Cognito or an external JWT issuer is configured, protected routes require a scoped access token. Never embed AWS keys in Vite.
 
 | Method | Path | Response |
 | --- | --- | --- |

@@ -28,13 +28,9 @@ Open `http://localhost:5173`.
 | --- | --- | --- |
 | `VITE_API_BASE_URL` | Backend HTTP API base URL | `""` (empty) |
 | `VITE_DATA_MODE` | `replay` or `ntes` | `replay` |
-| `VITE_USE_MOCK` | `true` for standalone mock mode, `false` for live backend | `true` |
+| `VITE_USE_MOCK` | `true` for standalone mock mode, `false` for the authenticated backend | Mock for local development only |
 
-To connect to the deployed API:
-
-1. Configure the API Gateway JWT authorizer with `web_jwt` and list the frontend origin in `cors_origins`. See [the infrastructure guide](../infra/README.md#browser-access).
-2. Set `VITE_API_BASE_URL` to the API URL and restart Vite (or rebuild the production assets).
-3. In **Settings**, select **Live Backend Mode**, enter a scoped access token from your configured identity provider, and select **Connect**. The token stays in memory for the current tab and must be reentered after a reload.
+To connect to the deployed API, copy the values from `terraform -chdir=infra output -json frontend_env` into `web/.env` for local use or Vercel's Production environment. The Cognito fields are `VITE_COGNITO_ISSUER`, `VITE_COGNITO_CLIENT_ID`, `VITE_COGNITO_DOMAIN`, and `VITE_COGNITO_SCOPE`. Use `VITE_USE_MOCK=false` and rebuild when environment variables change. Start on the app's sign-in screen and use Cognito's signup link to create an account. Sign out from Settings. The browser keeps its session in tab storage and refreshes it when needed.
 
 To use the backend replay controls, enable `data_mode = "replay"` and `enable_demo_tick = true` on the API. Each tick updates the risk in the replay drawer. Backend scenarios run independently of the trip list.
 
