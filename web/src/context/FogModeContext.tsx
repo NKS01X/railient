@@ -77,6 +77,7 @@ export const FogModeProvider: React.FC<{ children: React.ReactNode }> = ({ child
 
   const refreshTrip = useCallback(async (id: string) => {
     try {
+      setError(null)
       const updated = await apiClient.getTrip(id)
       setTrips((prev) => {
         const idx = prev.findIndex((t) => t.id === id)

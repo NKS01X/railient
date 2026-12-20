@@ -1,5 +1,16 @@
+import { Check, CircleAlert, Clock3, TriangleAlert, WifiOff, X } from 'lucide-react'
 import type { PublicTripStatus } from '../../types/risk'
 import { STATUS_STYLES } from '../../utils/status'
+
+const icons = {
+  SAFE: Check,
+  WATCH: Clock3,
+  AT_RISK: TriangleAlert,
+  STALE: WifiOff,
+  CANCELLED: CircleAlert,
+  MISSED: X,
+  CONNECTED: Check,
+}
 
 interface StatusBadgeProps {
   status: PublicTripStatus
@@ -7,12 +18,11 @@ interface StatusBadgeProps {
 }
 
 export function StatusBadge({ status, size = 'md' }: StatusBadgeProps) {
-  const style = STATUS_STYLES[status] ?? STATUS_STYLES.SAFE
-  const sizeClass = size === 'lg' ? 'text-base' : size === 'sm' ? 'text-xs' : 'text-sm'
-
+  const Icon = icons[status] ?? CircleAlert
   return (
-    <span className={`whitespace-nowrap font-semibold ${style.textClass} ${sizeClass}`}>
-      {style.label}
+    <span className={`status status-${size} ${status}`}>
+      <Icon aria-hidden="true" />
+      {STATUS_STYLES[status]?.label ?? 'Unknown'}
     </span>
   )
 }

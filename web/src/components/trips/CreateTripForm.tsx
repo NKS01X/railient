@@ -142,7 +142,7 @@ export const CreateTripForm: React.FC = () => {
     <form onSubmit={handleSubmit} className="grid grid-cols-1 gap-6 lg:grid-cols-3">
       <div className="space-y-6 lg:col-span-2">
         {submitError && (
-          <div className="flex items-start gap-3 rounded-xl border border-rose-500/40 bg-rose-500/10 p-4 text-sm text-rose-800">
+          <div role="alert" className="flex items-start gap-3 rounded-xl border border-rose-500/40 bg-rose-500/10 p-4 text-sm text-rose-800">
             <AlertCircle className="h-5 w-5 text-rose-800 shrink-0 mt-0.5" />
             <div>
               <p className="font-semibold">Could not create trip</p>
@@ -155,18 +155,19 @@ export const CreateTripForm: React.FC = () => {
           <div className="flex items-center gap-2.5 border-b border-slate-200 pb-4">
             <Calendar className="h-5 w-5 text-teal-800" />
             <div>
-              <h2 className="text-base font-semibold text-slate-900">1. Travel details</h2>
-              <p className="text-xs text-slate-600">First boarding date in IST (Asia/Kolkata)</p>
+              <h2 className="text-lg font-extrabold tracking-tight">1. Travel details</h2>
+              <p className="text-xs text-slate-600">Use the date you board your first train in India.</p>
             </div>
           </div>
 
           <div className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2">
             <div>
-              <label className="mb-1.5 block text-xs font-medium text-slate-800">
-                Journey Date
+              <label htmlFor="journey-date" className="mb-1.5 block text-sm font-semibold text-slate-800">
+                Journey date
               </label>
               <input
                 type="date"
+                id="journey-date"
                 value={date}
                 onChange={(e) => setDate(e.target.value)}
                 className="w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-sm text-slate-900 focus:border-teal-500 focus:outline-none"
@@ -178,13 +179,14 @@ export const CreateTripForm: React.FC = () => {
 
             {mock && (
               <div>
-                <label className="mb-1.5 block text-xs font-medium text-slate-800">
+                <label htmlFor="notify" className="mb-1.5 block text-sm font-semibold text-slate-800">
                   Send alerts to
                 </label>
                 <div className="relative">
                   <Bell className="pointer-events-none absolute left-3 top-3 h-4 w-4 text-slate-600" />
                   <input
                     type="text"
+                    id="notify"
                     value={notificationTarget}
                     onChange={(e) => setNotificationTarget(e.target.value)}
                     placeholder="Email or +91 phone"
@@ -199,9 +201,7 @@ export const CreateTripForm: React.FC = () => {
           </div>
 
           <div className="mt-5">
-            <label className="mb-2 block text-xs font-medium text-slate-800">
-              Travel arrangements
-            </label>
+            <p className="mb-2 text-sm font-semibold text-slate-800">Travel arrangements</p>
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
               {prefOptions.map((opt) => {
                 const Icon = opt.icon
@@ -210,6 +210,7 @@ export const CreateTripForm: React.FC = () => {
                   <button
                     key={opt.value}
                     type="button"
+                    aria-pressed={active}
                     onClick={() => setTransferPref(opt.value)}
                     className={`flex items-center gap-3 rounded-xl border p-3 text-left transition-all ${
                       active
@@ -220,7 +221,7 @@ export const CreateTripForm: React.FC = () => {
                     <Icon className={`h-5 w-5 ${active ? 'text-teal-800' : 'text-slate-600'}`} />
                     <div>
                       <div className="text-sm font-semibold">{opt.label}</div>
-                      <div className="text-[11px] text-slate-600">{opt.desc}</div>
+                      <div className="text-xs text-slate-600">{opt.desc}</div>
                     </div>
                   </button>
                 )
@@ -231,16 +232,16 @@ export const CreateTripForm: React.FC = () => {
 
         <Card className="relative p-5 focus-within:z-10 sm:p-6">
           <div className="flex items-center gap-2.5 border-b border-slate-200 pb-4">
-            <Train className="h-5 w-5 text-emerald-800" />
+            <Train className="h-5 w-5 text-teal-800" />
             <div>
-              <h2 className="text-base font-semibold text-slate-900">2. First train</h2>
+              <h2 className="text-lg font-extrabold tracking-tight">2. First train</h2>
               <p className="text-xs text-slate-600">Select origin, interchange, and first train</p>
             </div>
           </div>
 
           <div className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2">
             <SearchableSelect
-              label="Source Station"
+              label="Source station"
               placeholder="Select origin"
               options={stationOptions}
               value={leg1Src}
@@ -271,9 +272,9 @@ export const CreateTripForm: React.FC = () => {
 
         <Card className="relative p-5 focus-within:z-10 sm:p-6">
           <div className="flex items-center gap-2.5 border-b border-slate-200 pb-4">
-            <Train className="h-5 w-5 text-amber-800" />
+            <Train className="h-5 w-5 text-teal-800" />
             <div>
-              <h2 className="text-base font-semibold text-slate-900">3. Connecting train</h2>
+              <h2 className="text-lg font-extrabold tracking-tight">3. Connecting train</h2>
               <p className="text-xs text-slate-600">
                 Change trains at ({leg1Dst || '—'})
               </p>
@@ -290,7 +291,7 @@ export const CreateTripForm: React.FC = () => {
               error={fieldErrors.leg2Src}
             />
             <SearchableSelect
-              label="Final Destination"
+              label="Final destination"
               placeholder="Select destination"
               options={stationOptions}
               value={leg2Dst}
@@ -314,13 +315,12 @@ export const CreateTripForm: React.FC = () => {
 
       {/* Journey Summary Column */}
       <div className="space-y-6">
-        <Card className="sticky top-24 p-5 sm:p-6">
-          <h2 className="text-base font-semibold text-slate-900">Journey Summary</h2>
-          <p className="text-xs text-slate-600 mt-0.5">Review connection before monitoring</p>
+        <Card className="journey-summary sticky top-6 overflow-hidden p-5 sm:p-6">
+          <h2 className="text-xl font-extrabold tracking-tight">Journey summary</h2>
 
           <div className="mt-5 space-y-4">
             <div className="rounded-xl border border-slate-200 bg-white p-3.5">
-              <div className="text-[11px] uppercase tracking-wider text-slate-600">Route</div>
+              <div className="text-xs uppercase tracking-wider text-slate-600">Route</div>
               <div className="mt-1 flex items-center gap-2 font-mono text-base font-bold text-slate-900">
                 <span>{leg1Src || '—'}</span>
                 <ArrowRight className="h-4 w-4 text-teal-800" />
@@ -334,9 +334,9 @@ export const CreateTripForm: React.FC = () => {
               <div className="rounded-xl border border-teal-500/30 bg-teal-500/10 p-3.5">
                 <div className="flex items-center gap-2 text-xs font-semibold text-teal-800">
                   <MapPin className="h-4 w-4 text-teal-800" />
-                  Interchange: {interchangeStation.name} ({interchangeStation.station_code})
+                  Change at {interchangeStation.name} ({interchangeStation.station_code})
                 </div>
-                <p className="mt-1 text-[11px] text-teal-800/80">
+                <p className="mt-1 text-xs text-teal-800">
                   Typical transfer{' '}
                   {interchangeStation.typical_transfer_min}m
                 </p>
@@ -357,12 +357,12 @@ export const CreateTripForm: React.FC = () => {
                 <span className="font-mono font-medium text-slate-800">{leg2Train || '—'}</span>
               </div>
               <div className="flex justify-between text-slate-600">
-                <span>Transfer Profile</span>
+                <span>Transfer profile</span>
                 <span className="capitalize font-medium text-slate-800">{transferPref}</span>
               </div>
               {mock && (
                 <div className="flex justify-between text-slate-600">
-                  <span>Alerts To</span>
+                  <span>Alerts to</span>
                   <span className="font-medium text-slate-800 truncate max-w-[160px]">
                     {notificationTarget || '—'}
                   </span>
@@ -373,7 +373,7 @@ export const CreateTripForm: React.FC = () => {
             <button
               type="submit"
               disabled={submitting}
-              className="flex w-full items-center justify-center gap-2 rounded-xl bg-teal-700 px-4 py-3 text-sm font-semibold text-white hover:bg-teal-800 disabled:opacity-60 transition-colors"
+              className="primary w-full"
             >
               {submitting ? (
                 <>

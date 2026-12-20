@@ -41,7 +41,7 @@ export const LiveTripCard: React.FC<LiveTripCardProps> = ({ trip }) => {
       <Card className={`p-6 border ${statusStyle.borderClass}`}>
         <div className="flex flex-wrap items-center justify-between gap-4">
           <div>
-            <div className="flex items-center gap-3">
+            <div className="flex flex-wrap items-center gap-3">
               <h2 className="text-lg font-bold text-slate-900">
                 {trip.leg1_src_code} → {trip.interchange_code} → {trip.leg2_dest_code}
               </h2>
@@ -111,7 +111,7 @@ export const LiveTripCard: React.FC<LiveTripCardProps> = ({ trip }) => {
       </div>
 
       <div className="p-5 sm:p-6 space-y-6">
-        {/* Top Metrics Grid: P(miss), Time to spare, Transfer Breakdown, Data Freshness */}
+        {/* Top Metrics Grid: P(miss), Time to spare, Transfer Breakdown, Data freshness */}
         <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-4">
           {/* 1. P(miss) Gauge */}
           <div className="rounded-xl border border-slate-200 bg-white p-4">
@@ -121,8 +121,18 @@ export const LiveTripCard: React.FC<LiveTripCardProps> = ({ trip }) => {
                 Chance of missing train
               </span>
             </div>
-            <div className={`mt-2 text-3xl font-extrabold tracking-tight ${pMissColor}`}>
-              {pMissPct}%
+            <div className={`risk-dial ${pMissColor}`}>
+              <svg viewBox="0 0 120 68" aria-hidden="true">
+                <path d="M8 60a52 52 0 0 1 104 0" stroke="var(--rule)" />
+                <path
+                  d="M8 60a52 52 0 0 1 104 0"
+                  pathLength="100"
+                  stroke="currentColor"
+                  strokeDasharray="100"
+                  strokeDashoffset={100 - pMissPct}
+                />
+              </svg>
+              <strong>{pMissPct}%</strong>
             </div>
           </div>
 
@@ -133,7 +143,6 @@ export const LiveTripCard: React.FC<LiveTripCardProps> = ({ trip }) => {
                 <Clock className="h-4 w-4 text-emerald-800" />
                 Time to spare
               </span>
-              <span className="text-[11px] text-slate-600">min</span>
             </div>
 
             <div className="mt-2.5 space-y-2 text-xs">
@@ -173,18 +182,18 @@ export const LiveTripCard: React.FC<LiveTripCardProps> = ({ trip }) => {
                 <Footprints className="h-4 w-4 text-amber-800" />
                 Changing platforms
               </span>
-              <span className="font-mono text-[11px] text-slate-800">
+              <span className="font-mono text-xs text-slate-800">
                 PF {risk.transfer.from_platform ?? '?'} → PF {risk.transfer.to_platform ?? '?'}
               </span>
             </div>
 
             <div className="mt-2.5 space-y-2 text-xs">
               <div className="flex items-center justify-between">
-                <span className="text-slate-600">Station Walk</span>
+                <span className="text-slate-600">Station walk</span>
                 <span className="font-mono text-slate-800">{risk.transfer.walk_min}m</span>
               </div>
               <div className="flex items-center justify-between">
-                <span className="text-slate-600">Platform Change</span>
+                <span className="text-slate-600">Platform change</span>
                 <span className="font-mono text-slate-800">{risk.transfer.coach_min}m</span>
               </div>
               <div className="flex items-center justify-between">
@@ -196,7 +205,7 @@ export const LiveTripCard: React.FC<LiveTripCardProps> = ({ trip }) => {
             </div>
           </div>
 
-          {/* 4. Data Freshness */}
+          {/* 4. Data freshness */}
           <div className="rounded-xl border border-slate-200 bg-white p-4">
             <div className="flex items-center justify-between text-xs text-slate-600">
               <span className="flex items-center gap-1.5 font-medium">
@@ -205,7 +214,7 @@ export const LiveTripCard: React.FC<LiveTripCardProps> = ({ trip }) => {
                 ) : (
                   <Radio className="h-4 w-4 text-emerald-800" />
                 )}
-                Data Freshness
+                Data freshness
               </span>
               <span
                 className={`text-xs font-semibold ${trustStyle.textClass}`}
@@ -216,7 +225,7 @@ export const LiveTripCard: React.FC<LiveTripCardProps> = ({ trip }) => {
 
             <div className="mt-2.5 space-y-2 text-xs">
               <div className="flex items-center justify-between">
-                <span className="text-slate-600">Last Update</span>
+                <span className="text-slate-600">Last update</span>
                 <span className="font-mono text-slate-800">
                   {formatIstTime(risk.evaluated_at)} IST
                 </span>
@@ -259,22 +268,22 @@ export const LiveTripCard: React.FC<LiveTripCardProps> = ({ trip }) => {
             </span>
           </div>
 
-          <div className="grid grid-cols-1 gap-3 md:grid-cols-5 items-center">
+          <div className="grid grid-cols-1 gap-3 lg:grid-cols-5 items-center">
             <div className="rounded-xl border border-slate-200 bg-white p-3">
-              <div className="text-[10px] uppercase text-slate-600">Origin</div>
+              <div className="text-xs uppercase text-slate-600">Origin</div>
               <div className="font-mono text-base font-bold text-slate-900">{trip.leg1_src_code}</div>
-              <div className="text-[11px] text-slate-600">{trip.leg1_start_date}</div>
+              <div className="text-xs text-slate-600">{trip.leg1_start_date}</div>
             </div>
 
             <div className="rounded-xl border border-slate-200 bg-white p-3">
-              <div className="flex items-center gap-1.5 text-[10px] uppercase text-teal-800">
+              <div className="flex items-center gap-1.5 text-xs uppercase text-teal-800">
                 <TrainFront className="h-3.5 w-3.5" />
                 Leg 1 · {trip.leg1_no}
               </div>
               <div className="mt-1 text-xs font-semibold text-slate-900">
                 Delay: +{Math.round(risk.leg1.projected_delay_min)}m
               </div>
-              <div className="text-[11px] text-slate-600">
+              <div className="text-xs text-slate-600">
                 Sched {formatIstTime(trip.sched_arr_1_epoch)} → Exp{' '}
                 <span className="text-amber-800 font-mono">
                   {formatIstTime(risk.leg1.expected_time)}
@@ -283,25 +292,25 @@ export const LiveTripCard: React.FC<LiveTripCardProps> = ({ trip }) => {
             </div>
 
             <div className="rounded-xl border border-teal-500/35 bg-teal-500/10 p-3 text-center">
-              <div className="text-[10px] uppercase text-teal-800">Interchange</div>
+              <div className="text-xs uppercase text-teal-800">Interchange</div>
               <div className="font-mono text-base font-bold text-slate-900">
                 {trip.interchange_code}
               </div>
-              <div className="text-[11px] text-teal-800">
+              <div className="text-xs text-teal-800">
                 PF {risk.transfer.from_platform ?? '?'} → PF {risk.transfer.to_platform ?? '?'} (transfer{' '}
                 {Math.round(risk.tau_min)}m)
               </div>
             </div>
 
             <div className="rounded-xl border border-slate-200 bg-white p-3">
-              <div className="flex items-center gap-1.5 text-[10px] uppercase text-amber-800">
+              <div className="flex items-center gap-1.5 text-xs uppercase text-amber-800">
                 <TrainFront className="h-3.5 w-3.5" />
                 Leg 2 · {trip.leg2_no}
               </div>
               <div className="mt-1 text-xs font-semibold text-slate-900">
                 Delay: +{Math.round(risk.leg2.projected_delay_min)}m
               </div>
-              <div className="text-[11px] text-slate-600">
+              <div className="text-xs text-slate-600">
                 Sched {formatIstTime(trip.sched_dep_2_epoch)} → Exp{' '}
                 <span className="text-teal-800 font-mono">
                   {formatIstTime(risk.leg2.expected_time)}
@@ -310,9 +319,9 @@ export const LiveTripCard: React.FC<LiveTripCardProps> = ({ trip }) => {
             </div>
 
             <div className="rounded-xl border border-slate-200 bg-white p-3">
-              <div className="text-[10px] uppercase text-slate-600">Destination</div>
+              <div className="text-xs uppercase text-slate-600">Destination</div>
               <div className="font-mono text-base font-bold text-slate-900">{trip.leg2_dest_code}</div>
-              <div className="text-[11px] text-slate-600">
+              <div className="text-xs text-slate-600">
                 Sched {formatIstTime(trip.leg2_sched_arr_epoch)} IST
               </div>
             </div>
@@ -325,38 +334,40 @@ export const LiveTripCard: React.FC<LiveTripCardProps> = ({ trip }) => {
             <div className="mb-3 flex items-center justify-between">
               <h3 className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-slate-600">
                 <Activity className="h-4 w-4 text-teal-800" />
-                Train Delay History (min)
+                Train delay history (min)
               </h3>
             </div>
             <div className="h-52 w-full">
               <ResponsiveContainer width="100%" height="100%">
                 <LineChart data={delayChartData}>
-                  <CartesianGrid strokeDasharray="3 3" stroke="#d6dfe2" />
-                  <XAxis dataKey="timeIst" stroke="#64748b" fontSize={11} />
-                  <YAxis stroke="#64748b" fontSize={11} unit="m" />
+                  <CartesianGrid strokeDasharray="3 3" stroke="var(--rule)" />
+                  <XAxis dataKey="timeIst" stroke="var(--muted)" fontSize={11} />
+                  <YAxis stroke="var(--muted)" fontSize={11} unit="m" />
                   <Tooltip
                     contentStyle={{
-                      backgroundColor: '#0f172a',
-                      borderColor: '#334155',
+                      backgroundColor: 'var(--panel)',
+                      borderColor: 'var(--rule)',
                       borderRadius: '0.75rem',
                       fontSize: '12px',
                     }}
                   />
                   <Legend wrapperStyle={{ fontSize: '12px' }} />
                   <Line
+                    isAnimationActive={false}
                     type="monotone"
                     dataKey="leg1Delay"
                     name={`Leg 1 (${trip.leg1_no})`}
-                    stroke="#08756c"
+                    stroke="var(--color-emerald-800)"
                     strokeWidth={2.5}
                     dot={{ r: 3 }}
                     connectNulls={false}
                   />
                   <Line
+                    isAnimationActive={false}
                     type="monotone"
                     dataKey="leg2Delay"
                     name={`Leg 2 (${trip.leg2_no})`}
-                    stroke="#f59e0b"
+                    stroke="var(--accent)"
                     strokeWidth={2.5}
                     dot={{ r: 3 }}
                   />

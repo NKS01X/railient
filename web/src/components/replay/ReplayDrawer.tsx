@@ -15,6 +15,7 @@ import {
 import { useFogMode } from '../../context/FogModeContext'
 import { replayStatus } from '../../utils/status'
 import { formatMinutes } from '../../utils/time'
+import { Dialog } from '../ui/Dialog'
 import { StatusBadge } from '../ui/StatusBadge'
 
 interface ReplayDrawerProps {
@@ -50,7 +51,7 @@ export const ReplayDrawer: React.FC<ReplayDrawerProps> = ({ open, onClose }) => 
     },
     {
       label: 'Drop Next 3 Pings',
-      desc: 'Simulate NTES telemetry blackout (STALE trust)',
+      desc: 'Skip three train updates to test stale data',
       icon: WifiOff,
       color: 'border-yellow-500/35 bg-yellow-500/10 hover:bg-yellow-500/20 text-yellow-800',
       onClick: () =>
@@ -58,7 +59,7 @@ export const ReplayDrawer: React.FC<ReplayDrawerProps> = ({ open, onClose }) => 
     },
     {
       label: 'Change to Distant Platform',
-      desc: 'Move Leg 2 to Platform 9 (+14m walk buffer)',
+      desc: 'Move the second train to platform 9',
       icon: MapPin,
       color: 'border-amber-500/35 bg-amber-500/10 hover:bg-amber-500/20 text-amber-800',
       onClick: () =>
@@ -80,17 +81,15 @@ export const ReplayDrawer: React.FC<ReplayDrawerProps> = ({ open, onClose }) => 
   ]
 
   return (
-    <div className="fixed inset-0 z-50 flex justify-end">
-      <div className="fixed inset-0 bg-black/65 backdrop-blur-sm" onClick={onClose} />
-
-      <aside className="relative z-10 flex h-full w-full max-w-md flex-col border-l border-slate-200 bg-white shadow-2xl">
+    <Dialog label="Demo mode" className="replay-drawer" onClose={onClose}>
+      <div className="flex h-dvh flex-col">
         <div className="flex items-center justify-between border-b border-slate-200 px-5 py-4">
           <div className="flex items-center gap-2.5">
             <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-teal-500/20 text-teal-800 border border-teal-500/30">
               <PlaySquare className="h-5 w-5" />
             </div>
             <div>
-              <h2 className="text-base font-bold text-slate-900">Replay Simulator</h2>
+              <h2 className="text-xl font-extrabold text-slate-900">Demo mode</h2>
             </div>
           </div>
           <button
@@ -103,15 +102,16 @@ export const ReplayDrawer: React.FC<ReplayDrawerProps> = ({ open, onClose }) => 
           </button>
         </div>
 
-        <div className="flex-1 overflow-y-auto p-5 space-y-5">
+        <div className="flex-1 overflow-y-auto overscroll-contain p-5 space-y-5">
           {!isReplayEnabled && (
             <div className="rounded-xl border border-amber-500/40 bg-amber-500/10 p-3.5 text-xs text-amber-800">
               Replay is available in demo mode.
             </div>
           )}
 
+          {needsTrip && <p className="text-sm text-slate-600">Add a trip to try the demo.</p>}
           {!backendReplay && selectedTrip && (
-            <div className="rounded-xl border border-slate-200 bg-white p-3.5">
+            <div aria-live="polite" className="rounded-xl border border-slate-200 bg-white p-3.5">
               <div className="flex items-center justify-between">
                 <span className="text-xs font-medium text-slate-600">Selected trip</span>
                 <StatusBadge status={selectedTrip.alert_state} size="sm" />
@@ -127,7 +127,7 @@ export const ReplayDrawer: React.FC<ReplayDrawerProps> = ({ open, onClose }) => 
           )}
 
           {backendReplay && replayResult && (
-            <section aria-label="Replay risk" className="space-y-2 rounded-xl border border-slate-200 bg-white p-3.5">
+            <section aria-live="polite" aria-label="Replay risk" className="space-y-2 rounded-xl border border-slate-200 bg-white p-3.5">
               <div className="flex items-center justify-between">
                 <h3 className="text-sm font-semibold text-slate-900">Scenario risk</h3>
                 <StatusBadge status={replayStatus(replayResult)} size="sm" />
@@ -179,7 +179,7 @@ export const ReplayDrawer: React.FC<ReplayDrawerProps> = ({ open, onClose }) => 
                   <Icon className="h-5 w-5 shrink-0 mt-0.5" />
                   <div>
                     <div className="text-sm font-semibold">{ctrl.label}</div>
-                    <div className="text-[11px] opacity-80">{ctrl.desc}</div>
+                    <div className="mt-0.5 text-xs">{ctrl.desc}</div>
                   </div>
                 </button>
               )
@@ -230,7 +230,7 @@ export const ReplayDrawer: React.FC<ReplayDrawerProps> = ({ open, onClose }) => 
             )}
           </div>
         </div>
-      </aside>
-    </div>
+      </div>
+    </Dialog>
   )
 }

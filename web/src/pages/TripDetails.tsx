@@ -1,15 +1,16 @@
 import React, { useEffect } from 'react'
 import { Link, useParams } from 'react-router-dom'
-import { ArrowLeft, RefreshCw } from 'lucide-react'
+import { ArrowLeft } from 'lucide-react'
 import { AlertHistoryPanel } from '../components/alerts/AlertHistoryPanel'
 import { FallbackServiceCards } from '../components/monitoring/FallbackServiceCards'
 import { LiveTripCard } from '../components/monitoring/LiveTripCard'
+import { RefreshButton } from '../components/ui/RefreshButton'
 import { Card } from '../components/ui/Card'
 import { useFogMode } from '../context/FogModeContext'
 
 export const TripDetails: React.FC = () => {
   const { id } = useParams<{ id: string }>()
-  const { trips, refreshTrip, loading } = useFogMode()
+  const { trips, refreshTrip, loading, error, stations } = useFogMode()
 
   const trip = trips.find((t) => t.id === id)
 
@@ -36,6 +37,8 @@ export const TripDetails: React.FC = () => {
     )
   }
 
+  const station = (code: string) => stations.find((s) => s.station_code === code)?.name ?? code
+
   return (
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
@@ -47,21 +50,15 @@ export const TripDetails: React.FC = () => {
             <ArrowLeft className="h-3.5 w-3.5" />
             My trips
           </Link>
-          <h1 className="mt-2 text-2xl font-bold tracking-tight text-slate-900">
-            Trip details · {trip.leg1_no} → {trip.leg2_no}
-          </h1>
+          <h1 className="mt-2">Trip details</h1>
+          <p className="mt-2 text-sm font-semibold text-slate-600">
+            {station(trip.leg1_src_code)} → {station(trip.leg2_dest_code)} via {station(trip.interchange_code)}
+          </p>
         </div>
-
-        <button
-          type="button"
-          onClick={() => id && void refreshTrip(id)}
-          className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-xs font-semibold text-slate-800 hover:bg-slate-100 transition-colors"
-        >
-          <RefreshCw className="h-3.5 w-3.5" />
-          Refresh
-        </button>
+        <RefreshButton onRefresh={() => refreshTrip(trip.id)} />
       </div>
 
+      {error && <p role="alert" className="error-message">{error}</p>}
       <LiveTripCard trip={trip} />
 
       <FallbackServiceCards

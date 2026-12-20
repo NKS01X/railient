@@ -1,4 +1,5 @@
 import React from 'react'
+import { Link } from 'react-router-dom'
 import { ArrowRight, TrainFront } from 'lucide-react'
 import { useFogMode } from '../../context/FogModeContext'
 import { formatIstDateTime } from '../../utils/time'
@@ -26,9 +27,9 @@ export const AlertHistoryPanel: React.FC<AlertHistoryPanelProps> = ({
       {visible.length === 0 ? (
         <p className="px-5 py-4 text-sm text-slate-600">No alerts yet.</p>
       ) : (
-        <div className="divide-y divide-slate-800/70">
+        <div className="divide-y divide-slate-200">
           {visible.map((alert) => (
-            <div key={alert.uid} className="p-4 sm:px-5 hover:bg-slate-100 transition-colors">
+            <div key={alert.uid} className="p-5 sm:p-6">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div className="flex flex-wrap items-center gap-2">
                   {alert.previous_state && (
@@ -38,11 +39,17 @@ export const AlertHistoryPanel: React.FC<AlertHistoryPanelProps> = ({
                     </>
                   )}
                   <StatusBadge status={alert.state} size="sm" />
-                  <span className="font-mono text-xs text-slate-600">{alert.routeLabel}</span>
+                  {tripIdFilter ? (
+                    <span className="text-sm font-bold">{alert.routeLabel}</span>
+                  ) : (
+                    <Link className="text-sm font-bold hover:text-teal-800 hover:underline" to={'/trips/' + alert.tripId}>
+                      {alert.routeLabel}
+                    </Link>
+                  )}
                 </div>
 
-                <div className="flex items-center gap-2 text-[11px] text-slate-600">
-                  <span className="font-mono">{formatIstDateTime(alert.epoch)} IST</span>
+                <div className="flex items-center gap-2 text-xs text-slate-600">
+                  <span className="font-semibold">{formatIstDateTime(alert.epoch)} IST</span>
                   {alert.delivery_status && (
                     <span className="rounded bg-slate-100 px-1.5 py-0.5 text-[10px] font-semibold uppercase text-slate-800">
                       {alert.delivery_status}
@@ -51,11 +58,11 @@ export const AlertHistoryPanel: React.FC<AlertHistoryPanelProps> = ({
                 </div>
               </div>
 
-              <p className="mt-2 text-xs text-slate-800">
+              <p className="mt-3 text-sm font-semibold text-slate-800">
                 {alert.reason || alert.message || alert.title || `Transitioned to ${alert.state}`}
               </p>
 
-              <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-[11px] text-slate-600">
+              <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-slate-600">
                 {alert.train_info && (
                   <span className="flex items-center gap-1">
                     <TrainFront className="h-3.5 w-3.5 text-teal-800" />

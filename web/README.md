@@ -45,10 +45,10 @@ npm run build  # tsc -b && vite build
 
 ## Try a connection in mock mode
 
-1. Open **My trips** at `/`. Compare the arrival time, platform transfer time and departure time on each ticket. Times are in IST.
+1. Open **My trips** at `/`. Compare the arrival time, platform transfer time and departure time on each ticket. Times are in IST. On larger screens, use the grid or list buttons to compare trips. Use the sun and moon switch in the header to toggle night mode.
 2. Choose **Add trip** and submit the prefilled example with **Track connection**.
 3. Open **Demo mode** and choose **Advance +15m Fog**. Watch how the connection changes as the first train gets later. Try **Delay Leg 2 +40m** to see what happens when the second train also runs late.
-4. Return to **My trips**. Expand **Alternative trains** on a ticket or choose **Trip details** for the full journey. Open **Alerts** to review notifications.
+4. Return to **My trips**. Open **Alternative trains** on a ticket or choose **Trip details** for the full journey. Open **Alerts** to review notifications.
 5. Choose **Reset demo** in the demo drawer to restart the scenario.
 
 ## Deployment
