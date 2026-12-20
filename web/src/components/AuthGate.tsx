@@ -1,6 +1,9 @@
 import { useEffect, useState, type ReactNode } from 'react'
 import type { User } from 'oidc-client-ts'
-import { Bell, Clock, LogIn, Route } from 'lucide-react'
+import { ArrowRight, ArrowRightLeft, Bell, Clock3 } from 'lucide-react'
+import { Brand } from './layout/Brand'
+import { Scenery } from './layout/Scenery'
+import { ThemeButton } from './layout/ThemeButton'
 import { apiClient, setAccessToken } from '../services/api'
 import { authManager, restoreSession, signIn, signUp } from '../services/auth'
 import '../styles/auth.css'
@@ -59,60 +62,66 @@ function AccountGate({ children }: { children: ReactNode }) {
   if (user) return children
   const checking = user === undefined
   return (
-    <main className="auth-shell">
-      <section className="auth-card" aria-label="Sign in">
-        <div className="auth-brand">
-          <img src="/railient.png" alt="Railient" width="108" />
+    <div className="auth-shell">
+      <header className="mast">
+        <div className="wrap">
+          <Brand />
+          <ThemeButton />
         </div>
-        {checking ? (
-          <div className="auth-status" role="status">
-            <span className="auth-spinner" aria-hidden="true" />
-            Checking your session…
-          </div>
-        ) : (
-          <>
+      </header>
+      <main className="wrap">
+        <section className="welcome" aria-label="Sign in">
+          <Scenery />
+          <div className="welcome-copy">
             <h1>Track your connection</h1>
             <p className="auth-lead">
               See how much time you’ll have to change trains, even when the first one runs late.
             </p>
-            {error && (
-              <p className="auth-error" role="alert">
-                {error}
-              </p>
+            {error && <p className="error-message" role="alert">{error}</p>}
+            {checking ? (
+              <p role="status">Checking your session…</p>
+            ) : (
+              <div className="auth-actions">
+                <button
+                  type="button"
+                  className="primary"
+                  disabled={!!redirecting}
+                  onClick={() => void startAuth('login')}
+                >
+                  {redirecting === 'login' ? 'Opening sign-in…' : 'Sign in'}
+                  <ArrowRight size={18} />
+                </button>
+                <button
+                  type="button"
+                  className="secondary"
+                  disabled={!!redirecting}
+                  onClick={() => void startAuth('signup')}
+                >
+                  {redirecting === 'signup' ? 'Opening signup…' : 'Create account'}
+                </button>
+              </div>
             )}
-            <button
-              type="button"
-              className="auth-btn"
-              disabled={!!redirecting}
-              onClick={() => void startAuth('login')}
-            >
-              <LogIn size={17} />
-              {redirecting === 'login' ? 'Opening sign-in…' : 'Sign in'}
-            </button>
-            <p className="auth-hint">
-              New to Railient?{' '}
-              <button type="button" disabled={!!redirecting} onClick={() => void startAuth('signup')}>
-                {redirecting === 'signup' ? 'Opening signup…' : 'Create account'}
-              </button>
-            </p>
-            <ul className="auth-points">
-              <li>
-                <Route />
-                Check both trains at a glance
-              </li>
-              <li>
-                <Bell />
-                Get alerts when a transfer turns risky
-              </li>
-              <li>
-                <Clock />
-                Find another train if you miss yours
-              </li>
-            </ul>
-          </>
-        )}
-      </section>
-    </main>
+          </div>
+        </section>
+        <ul className="auth-points">
+          <li>
+            <Clock3 />
+            <h2>Plan your transfer</h2>
+            Compare arrival, walking and departure times at your interchange.
+          </li>
+          <li>
+            <Bell />
+            <h2>Get delay alerts</h2>
+            Know when a delay or platform change puts your connection at risk.
+          </li>
+          <li>
+            <ArrowRightLeft />
+            <h2>Find another train</h2>
+            See backup options ranked by how likely you are to catch them.
+          </li>
+        </ul>
+      </main>
+    </div>
   )
 }
 

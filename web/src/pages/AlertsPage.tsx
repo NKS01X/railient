@@ -5,7 +5,7 @@ export const AlertsPage: React.FC = () => {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-2xl font-bold tracking-tight text-slate-900">Alert History</h1>
+        <h1 className="text-2xl font-bold tracking-tight text-slate-900">Alert history</h1>
       </div>
       <AlertHistoryPanel />
     </div>

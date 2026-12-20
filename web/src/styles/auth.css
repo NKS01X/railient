@@ -1,171 +1,77 @@
-.auth-shell {
-  min-height: 100vh;
-  display: grid;
-  place-items: center;
-  padding: 32px 16px;
-  background: linear-gradient(180deg, #e8f1ef 0, #f6f8f8 320px);
-}
-.auth-card {
-  width: min(440px, 100%);
-  background: white;
-  border: 1px solid var(--rule);
-  border-radius: 14px;
-  box-shadow:
-    0 2px 3px #132c3505,
-    0 14px 34px #132c3512;
-  padding: 34px 32px 30px;
-}
-.auth-brand {
+.auth-shell .mast .wrap {
   display: flex;
-  align-items: center;
-  gap: 9px;
-  font-size: 23px;
-  font-weight: 750;
-  letter-spacing: -1px;
-  color: var(--ink);
+  justify-content: space-between;
 }
-.auth-brand svg {
-  color: var(--accent);
-}
-.auth-card h1 {
-  margin: 28px 0 6px;
-  font-size: 28px;
-  font-weight: 700;
-  line-height: 1.2;
-  letter-spacing: -0.6px;
-}
-.auth-lead {
-  color: var(--muted);
-}
-.auth-btn {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 9px;
-  width: 100%;
-  margin-top: 24px;
-  padding: 11px 14px;
-  border-radius: 8px;
-  background: var(--accent);
-  color: white;
-  font-weight: 600;
-}
-.auth-btn:hover:not(:disabled) {
-  background: #852909;
-  color: white;
-}
-.auth-btn:disabled {
-  opacity: 0.7;
-  cursor: wait;
-}
-.auth-hint {
-  margin-top: 12px;
-  text-align: center;
-  font-size: 13px;
-  color: var(--muted);
-}
-.auth-error {
-  margin-top: 18px;
-  padding: 10px 12px;
-  border: 1px solid #f0c9cc;
-  border-radius: 8px;
-  background: #fbeff0;
-  color: #ab3038;
-  font-size: 14px;
-}
-.auth-points {
-  display: grid;
-  gap: 12px;
-  margin: 26px 0 0;
-  padding: 20px 0 0;
-  border-top: 1px solid var(--rule);
-  list-style: none;
-}
-.auth-points li {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  font-size: 14px;
-  color: var(--muted);
-}
-.auth-points svg {
-  flex: none;
-  width: 17px;
-  height: 17px;
-  color: var(--accent);
-}
-.auth-status {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  margin-top: 28px;
-  color: var(--muted);
-}
-.auth-spinner {
-  width: 18px;
-  height: 18px;
-  border: 2px solid #cfdadb;
-  border-top-color: var(--accent);
-  border-radius: 50%;
-  animation: auth-spin 0.8s linear infinite;
-}
-@keyframes auth-spin {
-  to {
-    transform: rotate(360deg);
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  .auth-spinner {
-    animation-duration: 2.4s;
-  }
-}
-@media (max-width: 480px) {
-  .auth-card {
-    padding: 26px 20px 24px;
-  }
-  .auth-card h1 {
-    font-size: 24px;
-  }
-}
-
-.auth-shell {
-  background: #f8f7f2;
-  padding: 5vw;
-}
-.auth-card {
-  width: min(1080px, 100%);
-  border-radius: 22px;
-  padding: 56px clamp(28px, 5vw, 74px);
-  padding-right: 54%;
+.welcome {
+  isolation: isolate;
   position: relative;
+  background: var(--sky);
+  border-radius: 24px;
   overflow: hidden;
+  padding: clamp(44px, 5vw, 78px) 5%;
 }
-.auth-card::after {
+.welcome .scenery { z-index: -1 }
+.welcome .landscape {
+  right: auto;
+  left: 51%;
+  mask-image: none;
+  --crop: -42%;
+}
+.welcome .scenery::after {
   content: '';
   position: absolute;
-  inset: 0 0 0 50%;
-  background: url('/ghats.svg') 65% bottom / auto 61% no-repeat,
-    linear-gradient(#fcead3,#f4c593 39%);
+  inset: 0;
+  background: linear-gradient(90deg, var(--sky) 14%, transparent 57%);
 }
-.auth-card h1 {
-  font: 500 clamp(42px, 4.6vw, 60px)/1.03 Georgia, serif;
-  letter-spacing: -.05em;
-  margin: 48px 0 18px;
+.welcome-copy { max-width: min(46%, 425px) }
+.welcome .welcome-copy h1 { font-size: clamp(52px, 5.7vw, 79px); line-height: 1 }
+.auth-lead {
+  max-width: 385px;
+  margin: 20px 0 28px;
+  font-size: clamp(16px, 1.25vw, 18px);
+  font-weight: 600;
 }
-.auth-btn { background: var(--ink); padding-block: 14px }
-@media (min-width: 1200px) {
-  .auth-card { padding-right: 584px }
+.auth-actions { display: flex; gap: 12px; flex-wrap: wrap }
+.auth-actions .secondary { font-size: 15px; padding: 10px 20px }
+.auth-points {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  padding: 42px 2%;
+  gap: 5%;
+  color: var(--muted);
 }
-@media (max-width: 850px) {
-  .auth-card { width: min(490px, 100%); padding: 185px 24px 28px }
-  .auth-card::after { inset: 0 0 auto; height: 160px; background-size: cover; background-position: 70% center }
-  .auth-card h1 { margin: 24px 0 12px; font-size: 36px }
+.auth-points li + li {
+  border-left: 1px solid var(--rule);
+  padding-left: 14%;
 }
-.auth-hint button {
-  color: var(--accent);
-  font-weight: 750;
-  text-decoration: underline;
-  text-underline-offset: 3px;
-  min-height: 44px;
+.auth-points h2 {
+  font-size: 20px;
+  color: var(--ink);
+  font-weight: 800;
+  letter-spacing: -.03em;
+  margin: 14px 0 6px;
 }
-.auth-hint button:disabled { opacity: .65; cursor: wait }
+.auth-points svg { color: var(--accent); width: 26px; height: 26px }
+@media (max-width: 920px) {
+  .auth-actions .secondary { padding-inline: 11px; font-size: 14px }
+  .auth-actions .primary { padding-inline: 16px }
+  .auth-points { gap: 3%; font-size: 14px }
+  .auth-points li + li { padding-left: 10% }
+}
+@media (max-width: 740px) {
+  .auth-shell .mast .wrap { height: 62px }
+  .welcome { padding: 0; border-radius: 16px }
+  .welcome-copy { max-width: none; padding: 18px 24px 28px }
+  .welcome .welcome-copy h1 { font-size: clamp(36px, 9vw, 52px) }
+  .welcome .scenery { position: relative; height: clamp(170px, 47vw, 278px) }
+  .welcome .scenery::after { background: linear-gradient(transparent 83%, var(--sky)) }
+  .welcome .landscape { left: 39% }
+  .auth-lead { margin: 14px 0 20px; font-size: 15px; max-width: 460px }
+  .auth-points { grid-template-columns: 1fr; gap: 24px; padding: 32px 5% }
+  .auth-points li, .auth-points li + li { position: relative; border: 0; padding-left: 45px }
+  .auth-points h2 { margin-top: 0; font-size: 17px }
+  .auth-points svg { position: absolute; top: 3px; left: 0 }
+}
+@media (max-width: 370px) {
+  .auth-actions { flex-direction: column }
+}
